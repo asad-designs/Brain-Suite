@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Asset Analyser · Imagine Enterprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --bg-soft: #FAFAFA; --bg-warm: #FBF9F5;
+    --border: #EAEAEA; --border-strong: #D4D4D4;
+    --text: #0A0A0A; --text-2: #525252; --text-3: #8B8B8B; --text-4: #B8B8B8;
+    --hover: #F5F5F5; --active: #EFEFEF;
+    --red: #E11D48; --amber: #F59E0B; --green: #10B981;
+    --pillar-formal: #C68B00;
+    --pillar-attention: #3949AB;
+    --pillar-branding: #2E7D32;
+    --pillar-processing: #E65100;
+    --pillar-emotional: #558B2F;
+    --pillar-persuasion: #00796B;
+    --pillar-strategic: #6A1B9A;
+    --radius-sm: 6px; --radius: 10px; --radius-lg: 14px; --radius-xl: 20px;
+    --shadow-card: 0 1px 2px rgba(0,0,0,0.04), 0 0 0 1px rgba(0,0,0,0.04);
+    --shadow-lift: 0 4px 16px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text); background: var(--bg);
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; color: inherit; }
+  textarea { resize: vertical; }
+  a { color: inherit; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* ============ TOP BAR ============ */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 24px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; height: 56px; background: var(--bg);
+    z-index: 50;
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-3);
+  }
+  .breadcrumb .sep { color: var(--text-4); }
+  .breadcrumb .current { color: var(--text); font-weight: 500; }
+  .breadcrumb .link { cursor: pointer; }
+  .breadcrumb .link:hover { color: var(--text); }
+  .breadcrumb .name-input {
+    background: none; border: none; outline: none;
+    font: inherit; color: var(--text); font-weight: 500;
+    border-bottom: 1px dashed transparent;
+    padding: 1px 2px; min-width: 40px;
+  }
+  .breadcrumb .name-input:hover, .breadcrumb .name-input:focus {
+    border-bottom-color: var(--border-strong);
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: none; cursor: pointer;
+    border-radius: var(--radius-sm); color: var(--text-2);
+  }
+  .icon-btn:hover { background: var(--hover); color: var(--text); }
+  .save-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text-3); font-size: 12px;
+  }
+  .save-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+  }
+  .save-dot.saving { background: var(--amber); animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+  .cta {
+    background: var(--text); color: white;
+    padding: 9px 18px; border: none;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    transition: background 0.15s, transform 0.1s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cta:hover { background: #1F1F1F; }
+  .cta:active { transform: scale(0.98); }
+  .cta:disabled { background: var(--border); color: var(--text-4); cursor: not-allowed; }
+  .cta.ghost {
+    background: white; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .cta.ghost:hover { background: var(--hover); }
+  .cta.small { padding: 6px 12px; font-size: 12px; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #FF8A65, #FF5722);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: white; font-size: 11px; font-weight: 600;
+  }
+
+  /* The connection touchpoint lives only in the home footer. */
+
+  /* ============ MAIN ============ */
+  .main { flex: 1; overflow-y: auto; position: relative; }
+  .view { display: none; min-height: 100%; }
+  .view.active { display: block; animation: viewFade 0.25s ease; }
+  @keyframes viewFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ============ APPS GALLERY (HOME) ============ */
+  .gallery {
+    max-width: 1280px; margin: 0 auto;
+    padding: 64px 48px 96px;
+  }
+  .gallery-hero {
+    margin-bottom: 56px; max-width: 720px;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--text-3);
+    margin-bottom: 16px;
+  }
+  .hero-eyebrow::before {
+    content: ''; width: 24px; height: 1px; background: var(--text-3);
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px; font-weight: 600;
+    letter-spacing: -0.02em; line-height: 1.1;
+    margin-bottom: 16px; color: var(--text);
+  }
+  .hero-title em { font-style: italic; color: var(--text-2); }
+  .hero-sub {
+    font-size: 16px; color: var(--text-2); line-height: 1.6;
+    max-width: 640px;
+  }
+  .hero-meta {
+    margin-top: 24px;
+    font-size: 12.5px; color: var(--text-3);
+    display: inline-flex; align-items: center;
+    flex-wrap: wrap; gap: 0;
+    line-height: 1.6;
+  }
+  .hero-meta b { color: var(--text-2); font-weight: 600; }
+  .hero-meta-action {
+    color: var(--text-2);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--border-strong);
+    padding: 0 1px 1px;
+    margin-left: 10px;
+    transition: color 0.15s, border-color 0.15s;
+    font-weight: 500;
+  }
+  .hero-meta-action:hover { color: var(--text); border-color: var(--text); }
+
+  .section-label {
+    display: flex; align-items: baseline; gap: 12px;
+    margin: 48px 0 20px;
+  }
+  .section-label h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .section-label .sub {
+    font-size: 13px; color: var(--text-3);
+  }
+  .section-label:first-of-type { margin-top: 0; }
+
+  .apps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 980px) {
+    .apps-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .apps-grid { grid-template-columns: 1fr; }
+  }
+
+  /* The single connection touchpoint at the bottom of Home.
+     Designed as a meta footer row — typography-led, no chrome, no chip.
+     The link reveals on hover, mirroring settings-row patterns from
+     Linear, Stripe, and Vercel. */
+  .gallery-foot-wrap {
+    display: flex; justify-content: flex-end;
+    margin-top: 72px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .gallery-foot {
+    display: inline-flex; align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-3);
+    letter-spacing: 0.01em;
+  }
+  .conn-meta-key {
+    font-size: 10.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-4);
+  }
+  .conn-meta-sep {
+    width: 1px; height: 12px; background: var(--border);
+    display: inline-block;
+  }
+  .conn-meta-val {
+    color: var(--text); font-weight: 500;
+    font-feature-settings: "ss01" on;
+  }
+  .conn-meta-id {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--text-3);
+    margin-left: 2px;
+  }
+  .conn-meta-tag {
+    font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--text-4);
+    margin-left: 4px;
+  }
+  .conn-meta-link {
+    color: var(--text-3);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s, color 0.15s;
+    margin-left: 4px;
+  }
+  .conn-meta-link:hover {
+    background: var(--hover);
+    color: var(--text);
+  }
+
+  /* Meta line separators */
+  .hero-meta .meta-sep { margin: 0 10px; color: var(--text-4); }
+
+
+  .app-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .app-card:hover {
+    border-color: var(--text);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+  .app-card .thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--bg-soft);
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+  }
+  .app-card .thumb-overlay {
+    position: absolute; inset: 0;
+    display: flex; align-items: flex-end;
+    padding: 12px;
+  }
+  .app-card .chip-soon {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(6px);
+    color: var(--text-2);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.4px; text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .app-card .body {
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+    flex: 1;
+  }
+  .app-card .name {
+    font-size: 14px; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .app-card .desc {
+    font-size: 12.5px; color: var(--text-3);
+    line-height: 1.45;
+    flex: 1;
+  }
+  .app-card .meta {
+    font-size: 11px; color: var(--text-4);
+    display: flex; align-items: center; gap: 6px;
+    padding-top: 4px;
+  }
+  .app-card .meta .dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+  .app-card.coming { opacity: 0.55; cursor: not-allowed; }
+  .app-card.coming:hover { transform: none; border-color: var(--border); box-shadow: none; }
+
+  /* Thumb gradients per app category — soft, brand-aligned */
+  .thumb.ace-video { background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%); }
+  .thumb.ace-static { background: linear-gradient(135deg, #FFF3E0 0%, #FFE0B2 100%); }
+  .thumb.ace-digital { background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%); }
+  .thumb.ace-newsletter { background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%); }
+  .thumb.ace-tvc { background: linear-gradient(135deg, #FCE4EC 0%, #F8BBD0 100%); }
+  .thumb.ace-ecom { background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 100%); }
+  .thumb.ace-shopper { background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%); }
+  .thumb.ace-ooh { background: linear-gradient(135deg, #F1F8E9 0%, #DCEDC8 100%); }
+  .thumb.sage-script { background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%); }
+  .thumb.sage-storyboard { background: linear-gradient(135deg, #EDE7F6 0%, #D1C4E9 100%); }
+  .thumb.attention-static { background: linear-gradient(135deg, #FFFDE7 0%, #FFF59D 100%); }
+  .thumb.fit-message { background: linear-gradient(135deg, #E0F2F1 0%, #B2DFDB 100%); }
+
+  /* ============ APP WORKSPACE ============ */
+  .workspace {
+    max-width: 1280px; margin: 0 auto;
+    padding: 48px 48px 96px;
+  }
+  .ws-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 32px; gap: 24px;
+  }
+  .ws-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 600; letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .ws-sub { color: var(--text-3); max-width: 580px; font-size: 14px; }
+
+  .tests-table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .tests-table {
+    width: 100%; border-collapse: collapse;
+    font-size: 13px;
+  }
+  .tests-table th {
+    text-align: left;
+    padding: 14px 16px;
+    font-weight: 500; font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-3);
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+  }
+  .tests-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .tests-table tr:last-child td { border-bottom: none; }
+  .tests-table tbody tr { cursor: pointer; transition: background 0.1s; }
+  .tests-table tbody tr:hover { background: var(--bg-soft); }
+  .tests-table .col-thumb {
+    width: 56px; height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+  }
+  .tests-table .col-name {
+    font-weight: 500; color: var(--text);
+  }
+  .tests-table .col-project {
+    font-size: 12px; color: var(--text-3);
+  }
+  .tests-table .stage-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 500;
+    background: var(--bg-soft); color: var(--text-2);
+    border: 1px solid var(--border);
+  }
+  .menu-btn {
+    width: 28px; height: 28px;
+    border-radius: var(--radius-sm);
+    background: none; border: none; color: var(--text-3);
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .menu-btn:hover { background: var(--hover); color: var(--text); }
+
+  /* ============ ACE BADGE / GAUGES ============ */
+  .ace-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 12px; font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .ace-badge.green { background: var(--green); }
+  .ace-badge.amber { background: var(--amber); }
+  .ace-badge.red { background: var(--red); }
+
+  .gauge {
+    --p: 0;
+    --col: var(--green);
+    --size: 80px;
+    width: var(--size); height: var(--size);
+    border-radius: 50%;
+    background:
+      conic-gradient(var(--col) calc(var(--p) * 1%), var(--border) 0);
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .gauge::before {
+    content: '';
+    position: absolute; inset: 8%;
+    border-radius: 50%; background: var(--bg);
+  }
+  .gauge .gauge-val {
+    position: relative; z-index: 1;
+    font-size: calc(var(--size) * 0.30);
+    font-weight: 700;
+    color: var(--col);
+  }
+  .gauge.lg { --size: 180px; }
+  .gauge.md { --size: 120px; }
+  .gauge.sm { --size: 56px; }
+  .gauge.xs { --size: 36px; }
+  .gauge.xs .gauge-val { font-size: 12px; }
+  .gauge.red { --col: var(--red); }
+  .gauge.amber { --col: var(--amber); }
+  .gauge.green { --col: var(--green); }
+  .gauge.na { --col: var(--border-strong); }
+  .gauge.na .gauge-val { color: var(--text-4); font-size: calc(var(--size) * 0.22); }
+
+  /* ============ EMPTY STATE (fanned cards) ============ */
+  .empty {
+    text-align: center;
+    padding: 80px 24px 64px;
+    max-width: 640px; margin: 0 auto;
+  }
+  .empty-stage {
+    position: relative;
+    width: 360px; height: 220px;
+    margin: 0 auto 40px;
+    perspective: 800px;
+  }
+  .empty-card {
+    position: absolute;
+    width: 200px; height: 160px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    animation: drift 8s ease-in-out infinite;
+  }
+  .empty-card .ec-thumb {
+    height: 70px;
+    background: linear-gradient(135deg, var(--c1, #E3F2FD), var(--c2, #BBDEFB));
+    border-radius: var(--radius-sm);
+  }
+  .empty-card .ec-foot { display: flex; align-items: center; justify-content: space-between; }
+  .empty-card .ec-title { font-size: 11px; font-weight: 600; color: var(--text); }
+  .empty-card .ec-score {
+    font-size: 11px; font-weight: 700; color: white;
+    width: 24px; height: 24px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .empty-card:nth-child(1) {
+    left: calc(50% - 130px); top: 24px;
+    --c1: #E3F2FD; --c2: #90CAF9; --r: -10deg;
+    animation-delay: 0s;
+  }
+  .empty-card:nth-child(2) {
+    left: 50%; top: 12px; transform-origin: center bottom;
+    --c1: #FFF3E0; --c2: #FFCC80; --r: 0deg;
+    animation-delay: -2s; z-index: 3;
+    margin-left: -100px;
+  }
+  .empty-card:nth-child(3) {
+    left: calc(50% + 130px); top: 24px; transform-origin: center;
+    --c1: #FCE4EC; --c2: #F48FB1; --r: 10deg;
+    animation-delay: -4s;
+    margin-left: -200px;
+  }
+  @keyframes drift {
+    0%, 100% { transform: rotate(var(--r, 0deg)) translateY(0); }
+    50% { transform: rotate(var(--r, 0deg)) translateY(-8px); }
+  }
+  .empty-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 600;
+    letter-spacing: -0.02em; line-height: 1.15;
+    margin-bottom: 12px;
+  }
+  .empty-sub {
+    color: var(--text-3); font-size: 14px;
+    max-width: 460px; margin: 0 auto 28px;
+    line-height: 1.55;
+  }
+  .empty-hint {
+    margin-top: 20px;
+    font-size: 12px; color: var(--text-4);
+  }
+
+  /* ============ NEW TEST (briefing) ============ */
+  .briefing-wrap {
+    max-width: 1080px; margin: 0 auto;
+    padding: 32px 48px 96px;
+  }
+  .step-strip {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 28px;
+    font-size: 12px; color: var(--text-3);
+  }
+  .step-strip .step {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 0;
+  }
+  .step-strip .step .num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-3);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+  .step-strip .step.active .num { background: var(--text); color: white; }
+  .step-strip .step.active { color: var(--text); font-weight: 500; }
+  .step-strip .step.done .num { background: var(--green); color: white; }
+  .step-strip .arrow { color: var(--text-4); }
+
+  .briefing-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .briefing-grid { grid-template-columns: 1fr; } }
+
+  /* Stage component */
+  .stage {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--bg-soft);
+    padding: 36px 24px;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+  .stage.dragging { border-color: var(--text); background: var(--hover); }
+  .stage:hover { border-color: var(--text-3); }
+  .stage-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-2);
+  }
+  .stage-title {
+    font-size: 15px; font-weight: 500; margin-bottom: 4px;
+  }
+  .stage-sub { color: var(--text-3); font-size: 12.5px; margin-bottom: 20px; }
+  .stage-url-row {
+    display: flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 4px 4px 14px;
+    background: var(--bg);
+    max-width: 420px; margin: 0 auto;
+  }
+  .stage-url-row:focus-within { border-color: var(--text); }
+  .stage-url-input {
+    flex: 1; border: none; background: none; outline: none;
+    font-size: 13px; padding: 6px 0;
+  }
+  .stage-url-extract {
+    border: none; background: var(--text); color: white;
+    padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+  }
+  .stage-or {
+    display: flex; align-items: center; gap: 12px;
+    margin: 16px 0 8px;
+    color: var(--text-4); font-size: 11px;
+    max-width: 420px; margin-left: auto; margin-right: auto;
+  }
+  .stage-or::before, .stage-or::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .stage-library {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .stage-library:hover { border-color: var(--text-3); color: var(--text); }
+  .stage-hidden-input { display: none; }
+
+  .asset-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .asset-tile {
+    aspect-ratio: 4/5;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+  .asset-tile .at-remove {
+    position: absolute; top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; font-size: 14px; line-height: 1;
+  }
+  .asset-tile .at-meta {
+    position: absolute; bottom: 6px; left: 6px;
+    background: rgba(0,0,0,0.6); color: white;
+    padding: 2px 6px; border-radius: 999px;
+    font-size: 10px; font-weight: 500;
+  }
+
+  /* Briefing form */
+  .form-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .form-card h4 {
+    font-size: 13px; font-weight: 600;
+    margin-bottom: 16px; letter-spacing: -0.01em;
+  }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-2); margin-bottom: 6px;
+  }
+  .field label .req { color: var(--red); margin-left: 2px; }
+  .field .input, .field .select, .field .textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: var(--bg);
+    outline: none;
+  }
+  .field .input:focus, .field .select:focus, .field .textarea:focus { border-color: var(--text); }
+  .field .help { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  .radio-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .radio-row label {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 12.5px; color: var(--text-2);
+    background: var(--bg); margin: 0;
+  }
+  .radio-row label:has(input:checked) {
+    border-color: var(--text); color: var(--text); background: var(--text);
+    color: white;
+  }
+  .radio-row input { display: none; }
+
+  .chip-input-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px;
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--bg);
+  }
+  .chip-input-wrap:focus-within { border-color: var(--text); }
+  .chip-input-wrap input {
+    border: none; outline: none; background: none;
+    padding: 4px 8px; font-size: 13px; flex: 1; min-width: 100px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .chip .x {
+    cursor: pointer; color: var(--text-3); font-weight: bold;
+    margin-left: 2px;
+  }
+  .chip .x:hover { color: var(--text); }
+
+  .channel-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .channel-opt {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 12.5px; color: var(--text-2);
+    background: var(--bg);
+    transition: border-color 0.1s;
+  }
+  .channel-opt:hover { border-color: var(--text-3); }
+  .channel-opt.selected {
+    border-color: var(--text); background: var(--text); color: white;
+  }
+
+  .more-options {
+    border-top: 1px dashed var(--border);
+    margin-top: 16px; padding-top: 16px;
+  }
+  .more-options summary {
+    cursor: pointer; font-size: 12px; color: var(--text-3);
+    list-style: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .more-options summary::before {
+    content: '+'; color: var(--text-3);
+  }
+  .more-options[open] summary::before { content: '−'; }
+  .more-options > .field-group { margin-top: 16px; }
+
+  .briefing-footer {
+    position: sticky; bottom: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    margin: 32px -48px 0;
+    padding: 16px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .briefing-footer .back {
+    background: none; border: none; color: var(--text-2);
+    font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .briefing-footer .back:hover { color: var(--text); }
+
+  /* ============ SCORING LOADER ============ */
+  .scoring {
+    min-height: calc(100vh - 56px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px 24px;
+  }
+  .scoring-thumbs {
+    display: flex; gap: 8px; margin-bottom: 48px;
+    opacity: 0.5;
+  }
+  .scoring-thumbs .t {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    border: 1px solid var(--border);
+  }
+  .scoring-ring {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--text);
+    animation: spin 1.2s linear infinite;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .scoring-pillars {
+    display: flex; gap: 14px;
+    margin-bottom: 32px;
+  }
+  .scoring-pillars .sp {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    opacity: 0.4;
+    transition: opacity 0.4s, transform 0.4s, background 0.4s;
+  }
+  .scoring-pillars .sp.on { opacity: 1; transform: scale(1.1); }
+  .scoring-caption {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-align: center;
+    transition: opacity 0.25s;
+  }
+  .scoring-sub {
+    margin-top: 12px;
+    font-size: 12px; color: var(--text-3);
+  }
+
+  /* ============ RESULT — Executive Summary ============ */
+  .result-shell {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 56px);
+  }
+  .pillar-rail {
+    border-right: 1px solid var(--border);
+    background: var(--bg);
+    padding: 24px 0;
+    overflow-y: auto;
+    position: sticky; top: 0;
+    max-height: calc(100vh - 56px);
+  }
+  .pillar-rail-section {
+    padding: 0 16px; margin-bottom: 4px;
+  }
+  .pillar-rail-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px; color: var(--text-2);
+    margin: 1px 0;
+    position: relative;
+  }
+  .pillar-rail-item:hover { background: var(--hover); color: var(--text); }
+  .pillar-rail-item.active { background: var(--active); color: var(--text); font-weight: 500; }
+  .pillar-rail-item .pill-icon {
+    width: 4px; height: 16px; border-radius: 2px;
+    background: var(--color, var(--border-strong));
+    flex-shrink: 0;
+  }
+  .pillar-rail-item .pill-label { flex: 1; }
+  .pillar-rail-item .pill-mini {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+  }
+  .pillar-rail-item.recommend {
+    background: linear-gradient(90deg, #FFF9E6, transparent);
+    color: #C68B00;
+    font-weight: 500;
+  }
+  .pillar-rail-item.recommend:hover { background: #FFF1CC; }
+  .pillar-rail-divider {
+    height: 1px; background: var(--border);
+    margin: 12px 16px;
+  }
+  .pillar-sub {
+    padding-left: 22px;
+    display: none;
+  }
+  .pillar-rail-section.open .pillar-sub { display: block; }
+  .pillar-sub-item {
+    padding: 6px 12px;
+    font-size: 12px; color: var(--text-3);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    margin: 1px 0;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+  }
+  .pillar-sub-item:hover { background: var(--hover); color: var(--text-2); }
+  .pillar-sub-item.active { background: var(--active); color: var(--text); }
+  .pillar-sub-item .mini-chip {
+    font-size: 10px; font-weight: 600;
+    padding: 2px 6px; border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .mini-chip.red { background: #FEE2E2; color: var(--red); }
+  .mini-chip.amber { background: #FEF3C7; color: var(--amber); }
+  .mini-chip.green { background: #DCFCE7; color: var(--green); }
+  .mini-chip.na { background: var(--bg-soft); color: var(--text-4); }
+
+  .result-main {
+    padding: 32px 40px 80px;
+    overflow-y: auto;
+    max-width: 1100px;
+  }
+  .result-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 32px;
+    gap: 24px;
+  }
+  .result-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  .result-meta {
+    font-size: 12px; color: var(--text-3);
+    display: flex; gap: 14px;
+  }
+  .result-meta .channel-chip {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    padding: 2px 10px;
+    border-radius: 999px;
+    color: var(--text-2);
+  }
+  .result-actions { display: flex; gap: 8px; }
+
+  /* Exec Summary main panel */
+  .exec-top {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 100%);
+    margin-bottom: 24px;
+  }
+  .exec-preview {
+    aspect-ratio: 9/16;
+    max-height: 240px;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    justify-self: end;
+  }
+  .exec-gauge-wrap {
+    text-align: center;
+  }
+  .exec-gauge-label {
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-3);
+    margin-bottom: 10px;
+  }
+  .exec-gauge-status {
+    margin-top: 8px;
+    font-size: 13px; font-weight: 500;
+  }
+  .exec-rec-mini {
+    padding: 0 8px;
+  }
+  .exec-rec-mini h5 {
+    font-size: 11px; font-weight: 600; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    margin-bottom: 12px;
+  }
+  .exec-rec-mini .rec-line {
+    display: flex; gap: 10px; margin-bottom: 10px;
+    font-size: 12.5px; color: var(--text-2);
+  }
+  .exec-rec-mini .rec-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    margin-top: 6px; flex-shrink: 0;
+  }
+  .exec-rec-mini .rec-dot.red { background: var(--red); }
+  .exec-rec-mini .rec-dot.amber { background: var(--amber); }
+
+  .ship-banner {
+    margin-bottom: 24px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    display: flex; align-items: center; gap: 12px;
+    font-size: 13px;
+  }
+  .ship-banner.green { background: #DCFCE7; color: #065F46; border: 1px solid #A7F3D0; }
+  .ship-banner.amber { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
+  .ship-banner.red { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+  .ship-banner b { font-weight: 600; }
+
+  /* Pillar bar */
+  .pillar-bar {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 6), 1fr);
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .pillar-cell {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+  .pillar-cell:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
+  .pillar-cell::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--color, var(--border-strong));
+  }
+  .pillar-cell .pc-icon {
+    font-size: 18px; margin-bottom: 6px;
+  }
+  .pillar-cell .pc-name {
+    font-size: 11px; font-weight: 500; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.4px;
+    margin-bottom: 8px; min-height: 28px;
+    line-height: 1.2;
+  }
+  .pillar-cell .pc-weight {
+    position: absolute; top: 8px; right: 8px;
+    font-size: 9px; font-weight: 700;
+    color: var(--text-4);
+    background: var(--bg-soft);
+    padding: 1px 5px; border-radius: 999px;
+  }
+
+  .exec-note {
+    font-size: 11.5px; color: var(--text-3);
+    line-height: 1.5;
+    padding: 14px 16px;
+    background: var(--bg-soft);
+    border-radius: var(--radius);
+    border-left: 3px solid var(--border-strong);
+  }
+
+  /* Asset row (multi-asset) */
+  .multi-row {
+    margin-top: 32px;
+  }
+  .multi-row h5 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--text-3); margin-bottom: 12px;
+  }
+  .multi-row-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), 1fr);
+    gap: 12px;
+  }
+  .multi-asset {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden; cursor: pointer;
+    transition: border-color 0.15s;
+    background: var(--bg);
+  }
+  .multi-asset:hover { border-color: var(--text-3); }
+  .multi-asset .ma-thumb {
+    aspect-ratio: 1; background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    position: relative;
+  }
+  .multi-asset .ma-thumb .mini-gauge {
+    position: absolute; top: 10px; right: 10px;
+  }
+  .multi-asset .ma-foot {
+    padding: 10px 12px;
+    font-size: 12px; font-weight: 500;
+  }
+
+  /* ============ PILLAR DRILL-DOWN ============ */
+  .pillar-page-title {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .pillar-page-title .pp-icon {
+    width: 8px; height: 28px; border-radius: 4px;
+    background: var(--color);
+  }
+  .pillar-page-sub {
+    color: var(--text-3); margin-bottom: 28px;
+  }
+
+  .sub-metric-panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 16px;
+    background: var(--bg);
+  }
+  .sm-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px;
+    gap: 16px;
+  }
+  .sm-name {
+    font-size: 16px; font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .sm-type {
+    font-size: 11px; color: var(--text-3);
+    background: var(--bg-soft); border: 1px solid var(--border);
+    padding: 2px 8px; border-radius: 999px;
+    margin-left: 8px;
+  }
+  .sm-body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .sm-body.with-asset {
+    grid-template-columns: auto auto 1fr;
+  }
+  .sm-asset {
+    width: 180px;
+    aspect-ratio: 9/16;
+    max-height: 220px;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .sm-asset.with-heatmap::after {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255,0,0,0.4), transparent 30%),
+      radial-gradient(circle at 70% 60%, rgba(255,165,0,0.3), transparent 35%);
+    pointer-events: none;
+  }
+  .sm-explain {
+    color: var(--text-2); font-size: 13px; line-height: 1.55;
+  }
+  .sm-explain strong { color: var(--text); font-weight: 600; }
+  .benchmark-bar {
+    display: flex; align-items: center; gap: 4px;
+    margin-top: 14px;
+    font-size: 10px; font-weight: 600;
+  }
+  .benchmark-bar .bb-cell {
+    padding: 4px 8px; border-radius: var(--radius-sm);
+    color: white;
+  }
+  .bb-red { background: var(--red); }
+  .bb-amber { background: var(--amber); }
+  .bb-green { background: var(--green); }
+  .benchmark-bar .marker {
+    margin-left: 8px; padding: 4px 8px;
+    font-weight: 700;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+  }
+  .sm-multi-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 2), 1fr);
+    gap: 16px;
+  }
+  .sm-multi-col {
+    text-align: center;
+    border-right: 1px solid var(--border);
+    padding: 0 16px;
+  }
+  .sm-multi-col:last-child { border-right: none; }
+  .sm-multi-col .name {
+    font-size: 12px; font-weight: 500; margin-top: 10px;
+  }
+  .sm-multi-col .thumb {
+    width: 100%; max-width: 140px; aspect-ratio: 9/16;
+    margin: 0 auto;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ============ RECOMMENDATION PAGE ============ */
+  .rec-section {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 12px;
+    background: var(--bg);
+  }
+  .rec-section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    cursor: pointer;
+    font-weight: 600; font-size: 14px;
+  }
+  .rec-section.green .rec-section-head { background: #ECFDF5; color: #065F46; }
+  .rec-section.amber .rec-section-head { background: #FFFBEB; color: #92400E; }
+  .rec-section.red .rec-section-head { background: #FEF2F2; color: #991B1B; }
+  .rec-section-head .count {
+    background: white;
+    padding: 2px 8px; border-radius: 999px;
+    font-size: 11px;
+  }
+  .rec-section-body {
+    display: none;
+    padding: 8px 20px 20px;
+  }
+  .rec-section.open .rec-section-body { display: block; }
+  .rec-item {
+    padding: 12px 0;
+    border-bottom: 1px dashed var(--border);
+    display: flex; justify-content: space-between; gap: 16px;
+  }
+  .rec-item:last-child { border-bottom: none; }
+  .rec-item .left {
+    display: flex; gap: 10px; flex: 1; align-items: flex-start;
+  }
+  .rec-item .pill-tag {
+    font-size: 10px; font-weight: 600;
+    color: white;
+    padding: 2px 8px; border-radius: 999px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .rec-item .body {
+    font-size: 13px; color: var(--text-2); line-height: 1.5;
+  }
+  .rec-item .body .sm { font-weight: 600; color: var(--text); }
+  .rec-item .open-btn {
+    background: none; border: none; color: var(--text-3);
+    font-size: 12px; cursor: pointer;
+    flex-shrink: 0;
+  }
+  .rec-item .open-btn:hover { color: var(--text); }
+  .rec-foot {
+    margin-top: 24px; padding: 16px;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    font-size: 11px; color: var(--text-3); line-height: 1.5;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .rec-foot .thumbs { display: flex; gap: 6px; }
+  .rec-foot .thumbs button {
+    width: 24px; height: 24px; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); background: var(--bg);
+    cursor: pointer;
+  }
+
+  /* ============ COMPARE VIEW ============ */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 16px;
+  }
+  .compare-col {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    background: var(--bg);
+  }
+  .compare-col .thumb {
+    aspect-ratio: 9/16;
+    max-height: 280px;
+    border-radius: var(--radius);
+    background: var(--bg-soft); background-size: cover; background-position: center;
+    margin: 0 auto 16px;
+    width: 80%;
+  }
+  .compare-col .gauge { margin: 0 auto 16px; display: block; }
+  .compare-col .name {
+    text-align: center; font-weight: 500; margin-bottom: 16px;
+  }
+  .compare-rows .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 80px 1fr;
+    gap: 12px; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .compare-rows .compare-row:last-child { border-bottom: none; }
+  .compare-rows .compare-row .label {
+    text-align: right; color: var(--text-3);
+  }
+  .compare-rows .compare-row .val {
+    text-align: center;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+  }
+  .compare-rows .compare-row .val.win {
+    background: #DCFCE7; color: #065F46;
+  }
+  .compare-rows .compare-row .val.lose {
+    background: #FEE2E2; color: #991B1B;
+  }
+  .compare-rows .compare-row .val.tie {
+    background: var(--bg-soft); color: var(--text-2);
+  }
+  .compare-asset-picker {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .compare-asset-picker .ap {
+    width: 48px; height: 48px;
+    border-radius: var(--radius);
+    background-size: cover; background-position: center;
+    border: 2px solid var(--border);
+    cursor: pointer;
+  }
+  .compare-asset-picker .ap.selected { border-color: var(--text); }
+
+  /* ============ SAGE RESULTS ============ */
+  .sage-shell {
+    max-width: 1080px; margin: 0 auto;
+    padding: 32px 40px 80px;
+  }
+  .sage-header {
+    margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    gap: 16px;
+  }
+  .sage-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 600; letter-spacing: -0.02em;
+  }
+  .sage-grid {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .sage-frames {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sage-frame {
+    aspect-ratio: 16/9;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    background-size: cover; background-position: center;
+    border: 1px solid var(--border);
+    position: relative;
+    cursor: pointer;
+  }
+  .sage-frame .num {
+    position: absolute; top: 4px; left: 4px;
+    background: rgba(0,0,0,0.6); color: white;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600;
+  }
+  .sage-summary {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .sage-summary-head {
+    padding: 14px 20px;
+    background: var(--bg-soft);
+    border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sage-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .sage-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .sage-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .sage-table tr:last-child td { border-bottom: none; }
+  .sage-status {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-weight: 600;
+  }
+  .sage-status .dots { display: inline-flex; gap: 2px; }
+  .sage-status .dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--border);
+  }
+  .sage-status.strong .dots span:nth-child(1),
+  .sage-status.strong .dots span:nth-child(2),
+  .sage-status.strong .dots span:nth-child(3) { background: var(--green); }
+  .sage-status.priority .dots span:nth-child(1),
+  .sage-status.priority .dots span:nth-child(2) { background: var(--green); }
+  .sage-status.priority .dots span:nth-child(3) { background: var(--amber); }
+  .sage-status.opportunity .dots span:nth-child(1) { background: var(--green); }
+  .sage-status.opportunity .dots span:nth-child(2),
+  .sage-status.opportunity .dots span:nth-child(3) { background: var(--amber); }
+
+  .sage-priority {
+    margin-bottom: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    background: var(--bg);
+  }
+  .sage-priority h4 {
+    font-size: 14px; font-weight: 600; margin-bottom: 12px;
+  }
+  .sage-priority .focus-note {
+    font-size: 13px; color: var(--text-2);
+    margin-bottom: 14px; padding: 12px 14px;
+    background: #ECFDF5; border-left: 3px solid var(--green);
+    border-radius: 4px;
+  }
+  .sage-priority ol {
+    padding-left: 18px;
+    color: var(--text-2); font-size: 13px;
+    line-height: 1.7;
+  }
+  .sage-priority ol li { margin-bottom: 6px; }
+  .sage-priority ol li strong { color: var(--text); }
+
+  .sage-accordion {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .sage-accordion summary {
+    list-style: none;
+    padding: 14px 20px;
+    cursor: pointer;
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sage-accordion summary::after {
+    content: '⌄'; color: var(--text-3);
+    transition: transform 0.2s;
+  }
+  .sage-accordion[open] summary { background: #FFFBEB; }
+  .sage-accordion[open] summary::after { transform: rotate(180deg); }
+  .sage-accordion-body {
+    padding: 0 20px 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .sage-accordion-body h6 {
+    font-size: 12px; font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sage-accordion-body h6.works { color: var(--green); }
+  .sage-accordion-body h6.opps { color: var(--amber); }
+  .sage-accordion-body ul {
+    list-style: none; padding: 0;
+    font-size: 12.5px; color: var(--text-2);
+    line-height: 1.55;
+  }
+  .sage-accordion-body ul li {
+    margin-bottom: 8px;
+    padding-left: 12px;
+    position: relative;
+  }
+  .sage-accordion-body ul li::before {
+    content: '–'; position: absolute; left: 0; color: var(--text-4);
+  }
+  .sage-accordion-body ul li cite {
+    display: block; font-style: italic;
+    font-size: 11px; color: var(--text-3); margin-top: 2px;
+  }
+
+  /* ============ MODAL ============ */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    max-width: 480px; width: 100%;
+    padding: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .modal p { color: var(--text-2); margin-bottom: 20px; font-size: 14px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+  /* ============ CONNECTION SETTINGS MODAL ============
+     Refined, list-style settings panel. Quiet by default, with the
+     selection state expressed through subtle indicators (a thin left bar,
+     a small dot, an "Active" microlabel) rather than loud colored fills.
+     Modeled after Linear / Vercel / Claude account settings. */
+  .conn-modal {
+    max-width: 440px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .conn-modal-header {
+    padding: 22px 24px 16px;
+  }
+  .conn-modal-title-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .conn-modal-header h3 {
+    margin: 0; font-size: 17px;
+    letter-spacing: -0.01em;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+  }
+  .conn-modal-header p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-3);
+    line-height: 1.5;
+  }
+  .modal-close {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: none; cursor: pointer;
+    color: var(--text-3);
+    border-radius: var(--radius-sm);
+    transition: background 0.15s, color 0.15s;
+  }
+  .modal-close:hover { background: var(--hover); color: var(--text); }
+
+  .conn-list {
+    border-top: 1px solid var(--border);
+  }
+  .conn-row {
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .conn-row:last-child { border-bottom: none; }
+  .conn-row:hover { background: #FAFAFA; }
+  .conn-row.active { background: #FAFAFA; }
+  .conn-row::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 2px; background: transparent;
+    transition: background 0.2s;
+  }
+  .conn-row.active::before { background: var(--text); }
+
+  .conn-row-main {
+    padding: 16px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px;
+  }
+  .conn-row-left {
+    display: flex; gap: 12px; align-items: center;
+    flex: 1; min-width: 0;
+  }
+  .conn-row-mark {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .conn-row.active .conn-row-mark { border-color: var(--text); }
+  .conn-row.active .conn-row-mark::after {
+    content: '';
+    position: absolute; inset: 3px;
+    border-radius: 50%;
+    background: var(--text);
+  }
+  .conn-row-text { flex: 1; min-width: 0; }
+  .conn-row-name {
+    font-size: 13.5px; font-weight: 600;
+    letter-spacing: -0.005em;
+    margin-bottom: 2px;
+  }
+  .conn-row-desc {
+    font-size: 12px; color: var(--text-3);
+    line-height: 1.4;
+  }
+  .conn-row-status {
+    font-size: 11px; font-weight: 500;
+    color: var(--text-4);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    flex-shrink: 0;
+  }
+  .conn-row.active .conn-row-status[data-state="active"]::before { content: ''; }
+  .conn-row[data-opt="native"].active .conn-row-status {
+    color: var(--green);
+  }
+
+  /* Inline expansion of BYO credentials within the row */
+  .byo-fields {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.2s ease;
+    opacity: 0;
+    padding: 0 24px;
+  }
+  .conn-row.active[data-opt="byo"] .byo-fields {
+    max-height: 320px;
+    opacity: 1;
+    padding-bottom: 20px;
+  }
+  .byo-fields .field { margin-bottom: 10px; }
+  .byo-fields .field:last-of-type { margin-bottom: 14px; }
+  .byo-fields .field label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+  .byo-fields .input.mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 12px;
+    padding: 8px 12px;
+    background: white;
+    border-color: var(--border);
+  }
+  .byo-fields .input.mono:focus { border-color: var(--text); }
+  .byo-actions {
+    display: flex; align-items: center;
+    margin-top: 4px;
+  }
+  .byo-actions-spacer { flex: 1; }
+
+  /* Utility */
+  .hidden { display: none !important; }
+  .spacer { flex: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ========= TOP BAR ========= -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb" id="breadcrumb"></div>
+    </div>
+    <div class="topbar-right">
+      <div class="save-status hidden" id="save-status">
+        <span class="save-dot" id="save-dot"></span>
+        <span id="save-text">Saved</span>
+      </div>
+      <div class="avatar">C</div>
+    </div>
+  </div>
+
+  <!-- ========= MAIN ========= -->
+  <div class="main" id="main">
+
+    <!-- ========= HOME / APPS GALLERY ========= -->
+    <div class="view" id="view-home" data-view="home">
+      <div class="gallery">
+        <div class="gallery-hero">
+          <div class="hero-eyebrow">Asset Analyser</div>
+          <h1 class="hero-title">Score every asset <em>before</em> it ships.</h1>
+          <p class="hero-sub">Predict attention, branding, emotional impact, and persuasion across your assets — and get specific edits to make before publishing.</p>
+          <div class="hero-meta" id="hero-meta"></div>
+        </div>
+
+        <div class="apps-grid" id="apps-grid"></div>
+
+        <div class="gallery-foot-wrap">
+          <div class="gallery-foot" id="gallery-foot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= APP WORKSPACE ========= -->
+    <div class="view" id="view-app" data-view="app">
+      <div class="workspace">
+        <div class="ws-header">
+          <div>
+            <h1 class="ws-title" id="ws-title">App name</h1>
+            <p class="ws-sub" id="ws-sub">App description</p>
+          </div>
+          <button class="cta" id="ws-new">+ New test</button>
+        </div>
+        <div id="ws-content"></div>
+      </div>
+    </div>
+
+    <!-- ========= NEW TEST (briefing) ========= -->
+    <div class="view" id="view-new" data-view="new">
+      <div class="briefing-wrap">
+        <div class="step-strip">
+          <div class="step active" id="step-1"><span class="num">1</span><span>Upload</span></div>
+          <span class="arrow">→</span>
+          <div class="step" id="step-2"><span class="num">2</span><span>Brief</span></div>
+          <span class="arrow">→</span>
+          <div class="step" id="step-3"><span class="num">3</span><span>Result</span></div>
+        </div>
+
+        <div class="briefing-grid">
+          <!-- LEFT — stage + assets -->
+          <div>
+            <div class="stage" id="stage">
+              <div class="stage-icon-wrap">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+              </div>
+              <div class="stage-title">Drop assets to score</div>
+              <div class="stage-sub">Click anywhere — or drag &amp; drop. Up to 10 files.</div>
+              <div class="stage-url-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                <input type="text" class="stage-url-input" id="stage-url" placeholder="Paste an asset URL…" />
+                <button class="stage-url-extract" id="stage-url-extract">Add</button>
+              </div>
+              <div class="stage-or">or</div>
+              <button class="stage-library" id="stage-library">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                Choose from library
+              </button>
+              <input type="file" class="stage-hidden-input" id="file-input" multiple accept="image/*,video/*">
+            </div>
+            <div class="asset-tiles" id="asset-tiles"></div>
+          </div>
+
+          <!-- RIGHT — briefing form -->
+          <div id="brief-form-wrap">
+            <div class="form-card">
+              <h4>About this test</h4>
+              <div class="field">
+                <label>Project name <span class="req">*</span></label>
+                <input type="text" class="input" id="b-project" placeholder="e.g. Spring 2026 · Reels" />
+              </div>
+              <div class="field">
+                <label>Brand <span class="req">*</span></label>
+                <input type="text" class="input" id="b-brand" placeholder="e.g. Manufactory" />
+                <div class="help">As written in the asset. Helps detect brand cut-through.</div>
+              </div>
+              <div class="field">
+                <label>Language</label>
+                <select class="select" id="b-lang">
+                  <option>English</option><option>Spanish</option><option>French</option>
+                  <option>German</option><option>Italian</option><option>Portuguese</option>
+                  <option>Dutch</option><option>Polish</option><option>Turkish</option>
+                  <option>Arabic</option><option>Hindi</option><option>Japanese</option>
+                  <option>Korean</option><option>Mandarin Chinese</option>
+                </select>
+                <div class="help">Drives NLP models for text-based KPIs.</div>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <h4>Channel <span class="req" style="color:var(--red);">*</span></h4>
+              <div class="channel-grid" id="b-channels"></div>
+              <div class="field" style="margin-top: 8px;">
+                <label>Asset stage</label>
+                <div class="radio-row">
+                  <label><input type="radio" name="stage" value="First version" /><span>First version</span></label>
+                  <label><input type="radio" name="stage" value="Iteration" checked /><span>Iteration</span></label>
+                  <label><input type="radio" name="stage" value="Final version" /><span>Final version</span></label>
+                </div>
+              </div>
+            </div>
+
+            <details class="form-card more-options" id="more-options">
+              <summary>Add strategy &amp; voice-over (optional, unlocks more pillars)</summary>
+              <div class="field-group">
+                <div class="field">
+                  <label>Voice-over text</label>
+                  <textarea class="textarea" id="b-vo" rows="2" placeholder="Imagine extracts from audio automatically. Paste here to override."></textarea>
+                </div>
+                <div class="field">
+                  <label>Intended messages</label>
+                  <div class="chip-input-wrap" id="b-msgs-wrap">
+                    <input type="text" id="b-msgs-input" placeholder="Type a message and press Enter…" />
+                  </div>
+                  <div class="help">Up to 5. Unlocks message-fit scores in Persuasion.</div>
+                </div>
+                <div class="field">
+                  <label>Brand values</label>
+                  <div class="chip-input-wrap" id="b-vals-wrap">
+                    <input type="text" id="b-vals-input" placeholder="Type a value and press Enter…" />
+                  </div>
+                  <div class="help">Up to 5. Unlocks the Strategic Fit pillar.</div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="briefing-footer">
+          <button class="back" id="brief-back">← Back to app</button>
+          <button class="cta" id="brief-score" disabled>Score assets →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========= SCORING LOADER ========= -->
+    <div class="view" id="view-scoring" data-view="scoring">
+      <div class="scoring">
+        <div class="scoring-thumbs" id="scoring-thumbs"></div>
+        <div class="scoring-ring"></div>
+        <div class="scoring-pillars" id="scoring-pillars">
+          <div class="sp">⚠</div>
+          <div class="sp">👁</div>
+          <div class="sp">📐</div>
+          <div class="sp">⚡</div>
+          <div class="sp">💚</div>
+          <div class="sp">🛒</div>
+        </div>
+        <div class="scoring-caption" id="scoring-caption">Sending to the analysis engine…</div>
+        <div class="scoring-sub">Usually under 3 minutes for social assets</div>
+      </div>
+    </div>
+
+    <!-- ========= RESULT (ACE Exec Summary) ========= -->
+    <div class="view" id="view-result" data-view="result">
+      <div class="result-shell">
+        <aside class="pillar-rail" id="pillar-rail"></aside>
+        <div class="result-main" id="result-main"></div>
+      </div>
+    </div>
+
+    <!-- ========= SAGE RESULT ========= -->
+    <div class="view" id="view-sage" data-view="sage">
+      <div class="sage-shell" id="sage-shell"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Connection settings — refined list-style panel, premium tech-tool aesthetic -->
+<div class="modal-overlay" id="byo-modal-overlay">
+  <div class="modal conn-modal">
+    <div class="conn-modal-header">
+      <div class="conn-modal-title-row">
+        <h3>Connection</h3>
+        <button class="modal-close" id="byo-modal-cancel" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p>Choose which Brainsuite subscription scores your assets.</p>
+    </div>
+
+    <div class="conn-list">
+      <div class="conn-row" data-opt="native" id="opt-native">
+        <div class="conn-row-main">
+          <div class="conn-row-left">
+            <span class="conn-row-mark"></span>
+            <div class="conn-row-text">
+              <div class="conn-row-name">Imagine</div>
+              <div class="conn-row-desc">Built-in connection. Used by default.</div>
+            </div>
+          </div>
+          <span class="conn-row-status">Active</span>
+        </div>
+      </div>
+
+      <div class="conn-row" data-opt="byo" id="opt-byo">
+        <div class="conn-row-main">
+          <div class="conn-row-left">
+            <span class="conn-row-mark"></span>
+            <div class="conn-row-text">
+              <div class="conn-row-name">Brainsuite</div>
+              <div class="conn-row-desc">Use your own API credentials.</div>
+            </div>
+          </div>
+          <span class="conn-row-status" id="opt-byo-status"></span>
+        </div>
+        <div class="byo-fields" id="byo-fields">
+          <div class="field">
+            <label>Client ID</label>
+            <input type="text" class="input mono" id="byo-cid" placeholder="bsa_client_..." autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label>Client Secret</label>
+            <input type="password" class="input mono" id="byo-secret" placeholder="••••••••••••••••" autocomplete="off" spellcheck="false" />
+          </div>
+          <div class="byo-actions">
+            <button class="cta ghost small" id="byo-disconnect" style="display: none;">Disconnect</button>
+            <span class="byo-actions-spacer"></span>
+            <button class="cta small" id="byo-modal-connect">Connect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Delete this test?</h3>
+    <p id="modal-body">This can't be undone.</p>
+    <div class="modal-actions">
+      <button class="cta ghost small" id="modal-cancel">Cancel</button>
+      <button class="cta small" id="modal-confirm" style="background: var(--red);">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const state = {
+  byo: { enabled: false, clientId: '', secret: '' },
+  // What the user is currently *previewing* inside the connection modal
+  // — independent of what's actually live (state.byo.enabled).
+  // 'native' | 'byo'
+  modalSelection: 'native',
+  // Defaults are silently remembered between tests within a session.
+  // The ship threshold is hardcoded at 66 (Brainsuite's "green" line).
+  defaults: { brand: '', language: 'English', shipThreshold: 66 },
+  tests: [],            // all tests across all apps
+  current: null,        // active test object during briefing
+  currentResult: null,  // active result being viewed
+  compareSelection: [], // for compare view
+};
+
+// ============ APPS CATALOG ============
+// Trimmed to the 6 apps most relevant to ImagineArt creators.
+// Each card carries everything the user needs — no per-card CTA buttons.
+const APPS_LIST = [
+  { id: 'ace-social-video', name: 'Social video', desc: 'Reels, TikTok, Shorts, YouTube video', paradigm: 'ace', pillarSet: 'social-video', thumb: 'ace-video',
+    channels: ['Instagram Reel', 'Instagram Story', 'TikTok', 'YouTube Shorts', 'YouTube', 'Facebook Feed', 'Facebook Story'] },
+  { id: 'ace-social-static', name: 'Social post', desc: 'IG, FB, X, LinkedIn feed images', paradigm: 'ace', pillarSet: 'standard', thumb: 'ace-static',
+    channels: ['Instagram Feed', 'Instagram Story', 'Facebook Feed', 'X (Twitter)', 'LinkedIn'] },
+  { id: 'ace-digital', name: 'Display banner', desc: 'Web display ads — Google, Meta, LinkedIn networks', paradigm: 'ace', pillarSet: 'standard', thumb: 'ace-digital',
+    channels: ['Google Display', 'Meta Display', 'LinkedIn', 'X'] },
+  { id: 'ace-newsletter', name: 'Email newsletter', desc: 'Email creatives end-to-end', paradigm: 'ace', pillarSet: 'standard', thumb: 'ace-newsletter',
+    channels: ['Email'] },
+  { id: 'sage-script', name: 'Ad script', desc: 'Pre-production review — before you shoot', paradigm: 'sage', thumb: 'sage-script',
+    channels: ['30s TV', '15s TV', '6s Bumper', 'Social Video'] },
+  { id: 'sage-storyboard', name: 'Storyboard', desc: 'Pre-production review of frames, scene-by-scene', paradigm: 'sage', thumb: 'sage-storyboard',
+    channels: ['30s TV', '15s TV', '6s Bumper', 'Social Video'] },
+];
+
+function getApp(id) { return APPS_LIST.find(a => a.id === id); }
+
+// Pillar definitions (Brainsuite framework)
+const PILLAR_DEFS = {
+  formal: { name: 'Formal mandatories', icon: '⚠', color: 'var(--pillar-formal)', weight: 4,
+    coach: 'Platform compliance — aspect ratio, sound, length, safe zones, scene pace.' },
+  attention: { name: 'Attention', icon: '👁', color: 'var(--pillar-attention)', weight: 3,
+    coach: 'Without attention, nothing else happens. Hook in the first 2 seconds.' },
+  branding: { name: 'Branding', icon: '📐', color: 'var(--pillar-branding)', weight: 5,
+    coach: 'Brand often and early. The heaviest pillar in the ACE Score.' },
+  processing: { name: 'Processing Ease', icon: '⚡', color: 'var(--pillar-processing)', weight: 1,
+    coach: 'Low cognitive load means the message gets through. Simpler is stronger.' },
+  emotional: { name: 'Emotional Engagement', icon: '💚', color: 'var(--pillar-emotional)', weight: 1,
+    coach: 'Human elements and arousal drive recall and sharing.' },
+  persuasion: { name: 'Persuasion', icon: '🛒', color: 'var(--pillar-persuasion)', weight: 1,
+    coach: 'Prompt them to act. Clear CTA visible AND spoken when possible.' },
+  strategic: { name: 'Strategic Fit', icon: '💬', color: 'var(--pillar-strategic)', weight: 0,
+    coach: 'How well the asset aligns with your brand values. Unweighted — does not impact ACE.' },
+};
+
+// Pillar sets per app
+const PILLAR_SETS = {
+  'standard': ['attention', 'branding', 'processing', 'emotional', 'persuasion', 'strategic'],
+  'social-video': ['formal', 'attention', 'branding', 'processing', 'emotional', 'persuasion', 'strategic'],
+  'attention-only': ['attention'],
+  'fit-only': ['strategic'],
+};
+
+// Sub-metrics catalogue per pillar
+const SUB_METRICS = {
+  formal: [
+    { id: 'idealAspectRatio', name: 'Ideal aspect ratio', type: 'binary', desc: 'Matches platform spec.' },
+    { id: 'idealSoundSetting', name: 'Ideal sound setting', type: 'binary', desc: 'Matches platform sound-on/off norm.' },
+    { id: 'scenePace', name: 'Scene pace', type: 'binary', desc: 'Meets platform pace benchmark.' },
+    { id: 'optimalLength', name: 'Optimal length', type: 'binary', desc: 'Duration within recommended range.' },
+    { id: 'safeZone', name: 'Safe zone', type: 'binary', desc: 'Key content inside platform safe area.' },
+  ],
+  attention: [
+    { id: 'engagingBeginning', name: 'Engaging beginning', type: 'binary', desc: 'Sufficient motion / interest in first 2 seconds.' },
+    { id: 'scenePace', name: 'Scene pace', type: 'binary', desc: 'Meets platform pace benchmark.' },
+    { id: 'sceneMotion', name: 'Scene motion', type: 'derived', desc: '% of scenes with high motion energy.' },
+    { id: 'perceivedBrightness', name: 'Perceived image brightness', type: 'derived', desc: '% of scenes with high perceived brightness.' },
+  ],
+  branding: [
+    { id: 'brandCutThrough', name: 'Brand cut-through', type: 'derived', desc: '% of scenes where the brand stands out.' },
+    { id: 'brandFirstScene', name: 'Brand visible in first scene', type: 'binary', desc: 'Brand present early.' },
+    { id: 'brandLastScene', name: 'Brand visible in last scene', type: 'binary', desc: 'Brand present at end.' },
+    { id: 'packAttention', name: 'Pack attention', type: 'derived', desc: 'Share of attention captured by packaged product.' },
+    { id: 'productFirstScene', name: 'Product visible in first scene', type: 'binary', desc: 'Product present early.' },
+    { id: 'productLastScene', name: 'Product visible in last scene', type: 'binary', desc: 'Product present at end.' },
+  ],
+  processing: [
+    { id: 'adRecall', name: 'Ad recall potential', type: 'derived', desc: '% of scenes with high recall signals.' },
+    { id: 'visualSimplicity', name: 'Visual simplicity', type: 'derived', desc: '% of scenes with high simplicity.' },
+    { id: 'idealAspectRatio', name: 'Ideal aspect ratio', type: 'binary', desc: 'Matches platform spec.' },
+    { id: 'enoughTimeToRead', name: 'Enough time to read', type: 'derived', desc: '% of text scenes with sufficient read time.' },
+    { id: 'idealSoundSetting', name: 'Ideal sound setting', type: 'binary', desc: 'Matches platform sound norm.' },
+  ],
+  emotional: [
+    { id: 'humanElement', name: 'Human element', type: 'derived', desc: '% of scenes with humans visible.' },
+    { id: 'humanElementFirst', name: 'Human in first scene', type: 'binary', desc: 'Person present early.' },
+    { id: 'activationVisual', name: 'Activation potential (visual)', type: 'derived', desc: '% of scenes with high visual arousal.' },
+    { id: 'activationText', name: 'Activation potential (text)', type: 'derived', desc: '% of text scenes with activating words.' },
+  ],
+  persuasion: [
+    { id: 'ctaCutThrough', name: 'CTA cut-through', type: 'binary', desc: 'Visible CTA on screen.' },
+    { id: 'ctaVoiceOver', name: 'CTA in voice-over', type: 'binary', desc: 'CTA spoken.' },
+    { id: 'engagementPotential', name: 'Engagement potential', type: 'derived', desc: '% of scenes likely to drive engagement.' },
+  ],
+  strategic: [
+    { id: 'messageFitVisual', name: 'Message fit · visual', type: 'derived', desc: 'How well visuals align with intended messages.' },
+    { id: 'messageFitText', name: 'Message fit · text', type: 'derived', desc: 'How well on-screen text aligns with intended messages.' },
+    { id: 'brandValuesFitVisual', name: 'Brand values fit · visual', type: 'derived', desc: 'How well visuals reflect brand values.' },
+    { id: 'brandValuesFitText', name: 'Brand values fit · text', type: 'derived', desc: 'How well on-screen text reflects brand values.' },
+  ],
+};
+
+// ============ FAKE DATA BANK ============
+// Pre-written scores so multiple "runs" feel varied + believable
+const SCORE_VARIANTS = [
+  { ace: 68, profile: { formal: 60, attention: 67, branding: 75, processing: 100, emotional: 33, persuasion: 75, strategic: 75 } },
+  { ace: 73, profile: { formal: 80, attention: 100, branding: 71, processing: 78, emotional: 89, persuasion: 67, strategic: 65 } },
+  { ace: 81, profile: { formal: 100, attention: 100, branding: 75, processing: 100, emotional: 96, persuasion: 89, strategic: 100 } },
+  { ace: 54, profile: { formal: 40, attention: 67, branding: 50, processing: 67, emotional: 75, persuasion: 33, strategic: 50 } },
+  { ace: 62, profile: { formal: 60, attention: 67, branding: 58, processing: 78, emotional: 56, persuasion: 75, strategic: 78 } },
+];
+
+let variantCursor = 0;
+function nextVariant() {
+  const v = SCORE_VARIANTS[variantCursor % SCORE_VARIANTS.length];
+  variantCursor++;
+  return v;
+}
+
+const SAGE_VARIANT = {
+  summary: [
+    { category: 'Attention', status: 'strong', rationale: 'Excellent opening hook with surprise element, sustained through unusual location montage. Distinctive creative execution stands out from category norms.' },
+    { category: 'Recognition', status: 'priority', rationale: 'Brand appears too late (14s) — missing early memory advantage. Hero moment provides strong final integration but recall potential is reduced.' },
+    { category: 'Motivation', status: 'strong', rationale: 'Clear usage demonstration with immediate satisfaction and strong brand attribution throughout the satisfaction sequence.' },
+  ],
+  focusNote: null,
+  opportunities: [
+    { scene: 4, frame: 'P6: product showcase', text: 'Enhance sensory appeal — could include close-up texture shots to amplify the crunch promise.' },
+    { scene: 3, frame: 'P4-5: lifestyle montage', text: 'Strengthen social proof — could show more explicit sharing or recommendation moments.' },
+    { scene: 6, frame: 'P8: brand reveal', text: 'Amplify premium positioning — could include premium quality cues like artisanal ingredients or craftsmanship details.' },
+  ],
+  categories: {
+    attention: {
+      worksWell: [
+        { text: 'Opening surprise creates immediate orienting response', citation: 'Orienting Response Theory: Posner, 2024' },
+        { text: 'Montage locations restore attention as viewer engagement may dip mid-spot', citation: 'Attention Restoration Theory: Liu, 2024' },
+        { text: 'Unusual settings (library, yoga studio) leverage distinctiveness effect', citation: 'Von Restorff Effect: Kamp, 2025' },
+      ],
+      opps: [
+        { text: 'Mid-spot attention drop around scene 4 may benefit from a sharper visual cut.' },
+        { text: 'Consider a stronger contrast in the brand-reveal moment to spike attention.' },
+      ],
+    },
+    recognition: {
+      worksWell: [
+        { text: 'Hero moment with clear logo placement at scene 8 delivers a strong final memory imprint.', citation: 'Recency Effect: Murdock, 1962' },
+      ],
+      opps: [
+        { text: 'Brand appears at 14s — earlier placement would improve associative recall.', citation: 'Edell & Burke, 1987' },
+        { text: 'Packshot dwell time could be extended by 1.5s for better brand encoding.' },
+      ],
+    },
+    motivation: {
+      worksWell: [
+        { text: 'Immediate satisfaction signals in scene 1 (sound + smile) drive emotional contagion.', citation: 'Mirror Neuron Activation: Iacoboni, 2009' },
+      ],
+      opps: [
+        { text: 'Scene 5 could show a clearer recommend/share moment to activate social proof.' },
+      ],
+    },
+  },
+};
+
+// ============ ROUTING ============
+function parseHash() {
+  const h = location.hash.replace(/^#/, '') || '/home';
+  if (h === '/' || h === '/home') return { view: 'home' };
+  let m;
+  if (m = h.match(/^\/app\/([^\/]+)\/new\/scoring$/)) return { view: 'scoring', appId: m[1] };
+  if (m = h.match(/^\/app\/([^\/]+)\/new$/)) return { view: 'new', appId: m[1] };
+  if (m = h.match(/^\/app\/([^\/]+)\/t\/([^\/]+)\/p\/([^\/]+)$/)) return { view: 'result', appId: m[1], testId: m[2], pillarId: m[3] };
+  if (m = h.match(/^\/app\/([^\/]+)\/t\/([^\/]+)\/recommendations$/)) return { view: 'result', appId: m[1], testId: m[2], subview: 'recs' };
+  if (m = h.match(/^\/app\/([^\/]+)\/t\/([^\/]+)\/compare$/)) return { view: 'result', appId: m[1], testId: m[2], subview: 'compare' };
+  if (m = h.match(/^\/app\/([^\/]+)\/t\/([^\/]+)$/)) return { view: 'result', appId: m[1], testId: m[2] };
+  if (m = h.match(/^\/app\/([^\/]+)$/)) return { view: 'app', appId: m[1] };
+  return { view: 'home' };
+}
+function navigate(hash) { location.hash = hash; }
+window.addEventListener('hashchange', render);
+
+function setActiveView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
+  // Reset scroll on view change so users always land at the top of a page.
+  document.getElementById('main').scrollTop = 0;
+}
+
+// ============ HELPERS ============
+function colorFor(score) {
+  if (score == null || isNaN(score)) return 'na';
+  if (score <= 33) return 'red';
+  if (score < 66) return 'amber';
+  return 'green';
+}
+function aceColor(score) { return colorFor(score); }
+
+function gauge(score, size = 'sm') {
+  const c = colorFor(score);
+  const p = score == null ? 0 : Math.max(0, Math.min(100, score));
+  if (score == null) return `<div class="gauge ${size} na" style="--p:100;"><span class="gauge-val">N/A</span></div>`;
+  return `<div class="gauge ${size} ${c}" style="--p:${p};"><span class="gauge-val">${Math.round(score)}</span></div>`;
+}
+
+function pillarSetFor(app) {
+  if (app.paradigm === 'sage') return [];
+  return PILLAR_SETS[app.pillarSet] || PILLAR_SETS.standard;
+}
+
+function formatRel(iso) {
+  const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (diff < 60) return 'just now';
+  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+  return `${Math.floor(diff / 86400)}d ago`;
+}
+
+function testsForApp(appId) {
+  return state.tests.filter(t => t.appId === appId);
+}
+
+function setBreadcrumb(parts) {
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = parts.map((p, i) => {
+    const sep = i > 0 ? '<span class="sep">/</span>' : '';
+    if (p.current) return `${sep}<span class="current">${p.label}</span>`;
+    if (p.input) return `${sep}<input class="name-input" data-bc-input value="${escapeHTML(p.label)}" />`;
+    if (p.href) return `${sep}<span class="link" data-bc-href="${p.href}">${p.label}</span>`;
+    return `${sep}<span>${p.label}</span>`;
+  }).join('');
+  bc.querySelectorAll('[data-bc-href]').forEach(el => el.onclick = () => navigate(el.dataset.bcHref));
+  return bc.querySelector('[data-bc-input]');
+}
+
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+}
+
+function showSaving() {
+  const dot = document.getElementById('save-dot');
+  const txt = document.getElementById('save-text');
+  dot.classList.add('saving'); txt.textContent = 'Saving…';
+  clearTimeout(showSaving._t);
+  showSaving._t = setTimeout(() => { dot.classList.remove('saving'); txt.textContent = 'Saved'; }, 600);
+}
+
+// ============ RENDER ROOT ============
+function render() {
+  const route = parseHash();
+
+  // Save indicator visible only inside test/briefing/result
+  document.getElementById('save-status').classList.toggle('hidden',
+    !['new', 'result', 'sage'].includes(route.view));
+
+  if (route.view === 'home') return renderHome();
+  if (route.view === 'app') return renderApp(route.appId);
+  if (route.view === 'new') return renderNew(route.appId);
+  if (route.view === 'scoring') return renderScoring(route.appId);
+  if (route.view === 'result') return renderResult(route);
+  navigate('#/home');
+}
+
+// ============ RENDER: HOME ============
+function renderHome() {
+  setActiveView('home');
+  setBreadcrumb([{ label: 'Imagine' }, { label: 'Asset Analyser', current: true }]);
+
+  const grid = document.getElementById('apps-grid');
+  grid.innerHTML = APPS_LIST.map(app => renderAppCard(app)).join('');
+  grid.querySelectorAll('[data-app-id]').forEach(card => {
+    card.onclick = () => navigate(`#/app/${card.dataset.appId}`);
+  });
+
+  // Hero meta + footer touchpoint — both keyed off refreshConnPill
+  refreshHeroMeta();
+  refreshGalleryFoot();
+}
+
+function renderAppCard(app) {
+  const tests = testsForApp(app.id);
+  const meta = tests.length === 0
+    ? '<span>No tests yet</span>'
+    : `<span><b style="color:var(--text-2);">${tests.length}</b> test${tests.length>1?'s':''}</span><span class="dot"></span><span>Last ${formatRel(tests[tests.length-1].createdAt)}</span>`;
+  return `
+    <div class="app-card ${app.coming?'coming':''}" data-app-id="${app.id}">
+      <div class="thumb ${app.thumb}">
+        ${appThumbContent(app)}
+        ${app.coming ? '<div class="chip-soon">Coming soon</div>' : ''}
+      </div>
+      <div class="body">
+        <div class="name">${app.name}</div>
+        <div class="desc">${app.desc}</div>
+        <div class="meta">${meta}</div>
+      </div>
+    </div>
+  `;
+}
+
+function appThumbContent(app) {
+  // Tiny glyphs to give the gradients identity
+  const m = {
+    'ace-video': '▶', 'ace-static': '◳', 'ace-digital': '▭', 'ace-newsletter': '✉',
+    'ace-tvc': '📺', 'ace-ecom': '🛒', 'ace-shopper': '🏪', 'ace-ooh': '🏙',
+    'sage-script': '✎', 'sage-storyboard': '⊟',
+    'attention-static': '👁', 'fit-message': '◎'
+  };
+  return `<span style="font-size: 28px; opacity: 0.7; color: var(--text-2);">${m[app.thumb] || '◌'}</span>`;
+}
+
+// ============ RENDER: APP WORKSPACE ============
+function renderApp(appId) {
+  const app = getApp(appId);
+  if (!app) return navigate('#/home');
+  setActiveView('app');
+  setBreadcrumb([
+    { label: 'Asset Analyser', href: '#/home' },
+    { label: app.name, current: true },
+  ]);
+
+  document.getElementById('ws-title').textContent = app.name;
+  document.getElementById('ws-sub').textContent = app.desc;
+  document.getElementById('ws-new').onclick = () => navigate(`#/app/${app.id}/new`);
+
+  const tests = testsForApp(appId);
+  const cont = document.getElementById('ws-content');
+
+  if (tests.length === 0) {
+    cont.innerHTML = `
+      <div class="empty">
+        <div class="empty-stage">
+          <div class="empty-card">
+            <div class="ec-thumb"></div>
+            <div class="ec-foot">
+              <div class="ec-title">Sample test</div>
+              <div class="ec-score" style="background: var(--green);">81</div>
+            </div>
+          </div>
+          <div class="empty-card">
+            <div class="ec-thumb"></div>
+            <div class="ec-foot">
+              <div class="ec-title">Sample test</div>
+              <div class="ec-score" style="background: var(--amber);">68</div>
+            </div>
+          </div>
+          <div class="empty-card">
+            <div class="ec-thumb"></div>
+            <div class="ec-foot">
+              <div class="ec-title">Sample test</div>
+              <div class="ec-score" style="background: var(--red);">54</div>
+            </div>
+          </div>
+        </div>
+        <h2 class="empty-headline">Ready when you are.</h2>
+        <p class="empty-sub">Drop an asset, fill a quick brief, and get a full effectiveness report — usually under 3 minutes.</p>
+        <button class="cta" id="empty-cta">+ Run your first test</button>
+        <p class="empty-hint">${app.paradigm === 'sage' ? 'Pre-production · No file upload required for Script' : '91–98% model accuracy · Predicts attention, branding, persuasion'}</p>
+      </div>
+    `;
+    document.getElementById('empty-cta').onclick = () => navigate(`#/app/${app.id}/new`);
+  } else {
+    cont.innerHTML = `
+      <div class="tests-table-wrap">
+        <table class="tests-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Project</th>
+              <th>Brand</th>
+              <th>Channel</th>
+              <th>Stage</th>
+              <th>${app.paradigm === 'sage' ? 'Strength' : 'ACE'}</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            ${tests.slice().reverse().map(t => renderTestRow(t, app)).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+    cont.querySelectorAll('[data-test-id]').forEach(row => {
+      row.onclick = e => {
+        if (e.target.closest('.menu-btn')) return;
+        navigate(`#/app/${app.id}/t/${row.dataset.testId}`);
+      };
+    });
+    cont.querySelectorAll('.menu-btn').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const tid = btn.dataset.testId;
+        confirmModal('Delete this test?', 'This permanently removes the test and its scores.', () => {
+          state.tests = state.tests.filter(t => t.id !== tid);
+          renderApp(appId);
+        });
+      };
+    });
+  }
+}
+
+function renderTestRow(t, app) {
+  const thumbBg = t.assets[0] ? `style="background-image: url('${t.assets[0].src || ''}'); background-color: ${t.assets[0].bg || 'var(--bg-soft)'};"` : '';
+  const scoreCol = app.paradigm === 'sage'
+    ? `<span class="stage-pill" style="background: #ECFDF5; color: #065F46; border-color: #A7F3D0;">Strong</span>`
+    : `<div style="display:inline-flex; align-items:center; gap:8px;">${gauge(t.ace, 'xs')}<span style="font-weight:600;">${t.ace}</span></div>`;
+  return `
+    <tr data-test-id="${t.id}">
+      <td><div class="col-thumb" ${thumbBg}></div></td>
+      <td>
+        <div class="col-name">${escapeHTML(t.name)}</div>
+        <div class="col-project">${t.assets.length} asset${t.assets.length>1?'s':''}</div>
+      </td>
+      <td>${escapeHTML(t.brand || '—')}</td>
+      <td>${escapeHTML(t.channel || '—')}</td>
+      <td><span class="stage-pill">${escapeHTML(t.stage || 'Iteration')}</span></td>
+      <td>${scoreCol}</td>
+      <td style="color: var(--text-3); font-size: 12px;">${formatRel(t.createdAt)}</td>
+      <td>
+        <button class="menu-btn" data-test-id="${t.id}" title="Delete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </td>
+    </tr>
+  `;
+}
+
+// ============ MODAL ============
+function confirmModal(title, body, onConfirm) {
+  const o = document.getElementById('modal-overlay');
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  o.classList.add('open');
+  document.getElementById('modal-cancel').onclick = () => o.classList.remove('open');
+  document.getElementById('modal-confirm').onclick = () => { o.classList.remove('open'); onConfirm && onConfirm(); };
+}
+
+// ============ CONNECTION PILL + MODAL ============
+// The connection pill in the topbar always shows the current state.
+// Clicking it opens the modal which lets the user switch between
+// "Powered by Imagine" (default) and their own Brainsuite account.
+
+function maskId(id) {
+  if (!id) return '';
+  if (id.length <= 8) return id;
+  return id.slice(0, 4) + '••••••••' + id.slice(-4);
+}
+
+function refreshConnPill() {
+  // The pill was removed in favour of a single, minimal footer touchpoint.
+  // This function now only repaints the home footer line.
+  refreshGalleryFoot();
+  refreshHeroMeta();
+}
+
+function refreshGalleryFoot() {
+  const foot = document.getElementById('gallery-foot');
+  if (!foot) return;
+  const byo = state.byo.enabled && state.byo.clientId;
+  // Subtle typography-only footer. Inactive by default; reveals a single
+  // discreet "Manage" link on hover. Modeled after settings rows in Linear,
+  // Stripe, and Vercel — quiet status, premium feel.
+  foot.innerHTML = byo
+    ? `<span class="conn-meta-key">Connection</span><span class="conn-meta-sep"></span><span class="conn-meta-val">Brainsuite<span class="conn-meta-id"> · ${maskId(state.byo.clientId)}</span></span><a href="#" id="byo-link" class="conn-meta-link">Manage</a>`
+    : `<span class="conn-meta-key">Connection</span><span class="conn-meta-sep"></span><span class="conn-meta-val">Imagine<span class="conn-meta-tag"> default</span></span><a href="#" id="byo-link" class="conn-meta-link">Use your own</a>`;
+  const link = document.getElementById('byo-link');
+  if (link) link.onclick = e => { e.preventDefault(); openByoModal(); };
+}
+
+function refreshHeroMeta() {
+  const meta = document.getElementById('hero-meta');
+  if (!meta) return;
+  meta.innerHTML = `<span><b style="color: var(--text-2);">91–98% model accuracy</b></span><span class="meta-sep">·</span><span>Usually under 3 minutes</span><span class="meta-sep">·</span><span>${state.tests.length === 0 ? 'No tests yet' : `${state.tests.length} test${state.tests.length>1?'s':''} run`}</span>`;
+}
+
+function openByoModal() {
+  // Initialise the transient selection to whatever is currently live.
+  state.modalSelection = state.byo.enabled ? 'byo' : 'native';
+  document.getElementById('byo-modal-overlay').classList.add('open');
+  refreshByoModal();
+}
+function closeByoModal() {
+  document.getElementById('byo-modal-overlay').classList.remove('open');
+}
+
+function refreshByoModal() {
+  const liveByo = state.byo.enabled && state.byo.clientId;
+  const sel = state.modalSelection;
+
+  // Row active states (drive the indicator dot + left edge bar + bg tint)
+  document.getElementById('opt-native').classList.toggle('active', sel === 'native');
+  document.getElementById('opt-byo').classList.toggle('active', sel === 'byo');
+
+  // Right-side "Active" / "Connected" microlabel
+  const nativeRow = document.getElementById('opt-native');
+  const byoRow = document.getElementById('opt-byo');
+  nativeRow.querySelector('.conn-row-status').textContent = !liveByo ? 'Active' : '';
+  document.getElementById('opt-byo-status').textContent = liveByo ? 'Connected' : '';
+  document.getElementById('opt-byo-status').style.color = liveByo ? '#9A3412' : '';
+
+  // Input values
+  document.getElementById('byo-cid').value = state.byo.clientId || '';
+  document.getElementById('byo-secret').value = state.byo.secret || '';
+
+  // Action buttons inside the BYO row's expanded panel
+  document.getElementById('byo-disconnect').style.display = liveByo ? 'inline-flex' : 'none';
+  const connectBtn = document.getElementById('byo-modal-connect');
+  connectBtn.textContent = liveByo ? 'Update' : 'Connect';
+  connectBtn.style.display = sel === 'byo' ? 'inline-flex' : 'none';
+}
+
+// Wire option clicks → switch transient selection
+document.getElementById('opt-native').onclick = () => {
+  // Picking Native disconnects any live BYO (matches user expectation:
+  // they're explicitly switching back to the default engine).
+  if (state.byo.enabled) {
+    state.byo.enabled = false;
+    refreshConnPill();
+  }
+  state.modalSelection = 'native';
+  refreshByoModal();
+};
+document.getElementById('opt-byo').onclick = e => {
+  if (e.target.closest('input') || e.target.closest('button')) return;
+  state.modalSelection = 'byo';
+  refreshByoModal();
+};
+document.getElementById('byo-modal-cancel').onclick = closeByoModal;
+document.getElementById('byo-modal-connect').onclick = () => {
+  state.byo.clientId = document.getElementById('byo-cid').value.trim();
+  state.byo.secret = document.getElementById('byo-secret').value.trim();
+  state.byo.enabled = !!(state.byo.clientId && state.byo.secret);
+  refreshByoModal();
+  refreshConnPill();
+  setTimeout(closeByoModal, 700);
+};
+document.getElementById('byo-disconnect').onclick = () => {
+  state.byo = { enabled: false, clientId: '', secret: '' };
+  refreshByoModal();
+  refreshConnPill();
+};
+document.getElementById('byo-modal-overlay').onclick = e => {
+  if (e.target.id === 'byo-modal-overlay') closeByoModal();
+};
+
+// ============ NEW TEST / BRIEFING (placeholder — populated in part 2) ============
+function renderNew(appId) {
+  const app = getApp(appId);
+  if (!app) return navigate('#/home');
+  setActiveView('new');
+  setBreadcrumb([
+    { label: 'Asset Analyser', href: '#/home' },
+    { label: app.name, href: `#/app/${app.id}` },
+    { label: 'New test', current: true },
+  ]);
+
+  // Fresh in-memory test
+  state.current = {
+    id: 'tst_' + Math.random().toString(36).slice(2, 8),
+    appId: app.id,
+    name: `${app.name} · ${new Date().toLocaleDateString()}`,
+    paradigm: app.paradigm,
+    brand: state.defaults.brand || '',
+    language: state.defaults.language,
+    stage: 'Iteration',
+    channel: null,
+    voiceover: '', messages: [], values: [],
+    assets: [], createdAt: new Date().toISOString(),
+  };
+
+  // Channels grid
+  const ch = document.getElementById('b-channels');
+  ch.innerHTML = app.channels.map(c => `<div class="channel-opt" data-ch="${c}">${c}</div>`).join('');
+  ch.querySelectorAll('.channel-opt').forEach(opt => {
+    opt.onclick = () => {
+      ch.querySelectorAll('.channel-opt').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      state.current.channel = opt.dataset.ch;
+      updateBriefValid();
+    };
+  });
+
+  // Pre-fill defaults
+  document.getElementById('b-brand').value = state.current.brand;
+  document.getElementById('b-lang').value = state.current.language;
+  document.getElementById('b-project').value = '';
+
+  // Reset stage tiles
+  renderAssetTiles();
+
+  // Inputs
+  document.getElementById('b-project').oninput = e => { state.current.name = e.target.value || state.current.name; updateBriefValid(); };
+  document.getElementById('b-brand').oninput = e => { state.current.brand = e.target.value; };
+  document.getElementById('b-lang').onchange = e => { state.current.language = e.target.value; };
+  document.querySelectorAll('input[name="stage"]').forEach(r => r.onchange = e => { state.current.stage = e.target.value; });
+  document.getElementById('b-vo').oninput = e => { state.current.voiceover = e.target.value; };
+
+  bindChipInput('b-msgs-wrap', 'b-msgs-input', state.current.messages);
+  bindChipInput('b-vals-wrap', 'b-vals-input', state.current.values);
+
+  document.getElementById('brief-back').onclick = () => navigate(`#/app/${app.id}`);
+  document.getElementById('brief-score').onclick = () => navigate(`#/app/${app.id}/new/scoring`);
+
+  // Stage interactions
+  setupStage(app);
+
+  updateBriefValid();
+}
+
+function bindChipInput(wrapId, inputId, target) {
+  const wrap = document.getElementById(wrapId);
+  const input = document.getElementById(inputId);
+  function render() {
+    [...wrap.querySelectorAll('.chip')].forEach(c => c.remove());
+    target.forEach((v, i) => {
+      const c = document.createElement('span'); c.className = 'chip';
+      c.innerHTML = `${escapeHTML(v)}<span class="x">×</span>`;
+      c.querySelector('.x').onclick = () => { target.splice(i, 1); render(); };
+      wrap.insertBefore(c, input);
+    });
+  }
+  input.onkeydown = e => {
+    if (e.key === 'Enter' && input.value.trim() && target.length < 5) {
+      target.push(input.value.trim());
+      input.value = ''; render();
+    } else if (e.key === 'Backspace' && !input.value && target.length) {
+      target.pop(); render();
+    }
+  };
+  render();
+}
+
+function renderAssetTiles() {
+  const tiles = document.getElementById('asset-tiles');
+  tiles.innerHTML = state.current.assets.map((a, i) => `
+    <div class="asset-tile" style="background-image: url('${a.src || ''}'); background-color: ${a.bg || 'var(--bg-soft)'};">
+      <button class="at-remove" data-i="${i}">×</button>
+      ${a.duration ? `<span class="at-meta">${a.duration}s</span>` : ''}
+    </div>
+  `).join('');
+  tiles.querySelectorAll('.at-remove').forEach(b => b.onclick = () => {
+    state.current.assets.splice(+b.dataset.i, 1);
+    renderAssetTiles();
+    updateBriefValid();
+  });
+}
+
+function setupStage(app) {
+  const stage = document.getElementById('stage');
+  const fileInput = document.getElementById('file-input');
+  stage.onclick = e => {
+    if (e.target.closest('.stage-url-row') || e.target.closest('.stage-library')) return;
+    fileInput.click();
+  };
+  fileInput.onchange = () => {
+    [...fileInput.files].forEach(f => addAsset({
+      src: URL.createObjectURL(f),
+      name: f.name,
+      duration: f.type.startsWith('video/') ? Math.floor(Math.random() * 20) + 8 : null,
+    }));
+    fileInput.value = '';
+  };
+  stage.ondragover = e => { e.preventDefault(); stage.classList.add('dragging'); };
+  stage.ondragleave = () => stage.classList.remove('dragging');
+  stage.ondrop = e => {
+    e.preventDefault(); stage.classList.remove('dragging');
+    [...e.dataTransfer.files].forEach(f => addAsset({
+      src: URL.createObjectURL(f),
+      name: f.name,
+      duration: f.type.startsWith('video/') ? Math.floor(Math.random() * 20) + 8 : null,
+    }));
+  };
+  document.getElementById('stage-library').onclick = () => {
+    // Faked: add 2 placeholder library tiles
+    addAsset({ src: '', bg: 'linear-gradient(135deg, #E3F2FD, #90CAF9)', name: 'library_1.jpg' });
+  };
+  document.getElementById('stage-url-extract').onclick = () => {
+    const u = document.getElementById('stage-url').value.trim();
+    if (!u) return;
+    addAsset({ src: '', bg: 'linear-gradient(135deg, #FFF3E0, #FFCC80)', name: u });
+    document.getElementById('stage-url').value = '';
+  };
+}
+
+function addAsset(a) {
+  if (state.current.assets.length >= 10) return;
+  state.current.assets.push(a);
+  renderAssetTiles();
+  updateBriefValid();
+}
+
+function updateBriefValid() {
+  const ok = state.current.assets.length >= 1 && state.current.channel && (state.current.name || '').trim().length > 0 && (state.current.brand || '').trim().length > 0;
+  document.getElementById('brief-score').disabled = !ok;
+}
+
+// ============ SCORING LOADER ============
+function renderScoring(appId) {
+  const app = getApp(appId);
+  if (!app || !state.current) return navigate(`#/app/${appId}`);
+  renderScoring._done = false; // reset for every fresh run
+  setActiveView('scoring');
+  setBreadcrumb([
+    { label: 'Asset Analyser', href: '#/home' },
+    { label: app.name, href: `#/app/${app.id}` },
+    { label: 'Scoring…', current: true },
+  ]);
+
+  document.getElementById('scoring-thumbs').innerHTML = state.current.assets.map(a =>
+    `<div class="t" style="background-image: url('${a.src || ''}'); background-color: ${a.bg || 'var(--bg-soft)'};"></div>`
+  ).join('');
+
+  const captions = app.paradigm === 'sage'
+    ? ['Reading the script…', 'Cross-checking academic research…', 'Building the structured review…', 'Drafting recommendations…']
+    : ['Sending to the analysis engine…', 'Predicting attention patterns…', 'Measuring brand visibility…',
+       'Reading emotional resonance…', 'Checking processing ease…', 'Evaluating persuasion…', 'Calculating ACE Score…'];
+
+  let i = 0;
+  const cap = document.getElementById('scoring-caption');
+  const pillars = document.querySelectorAll('#scoring-pillars .sp');
+  const iv = setInterval(() => {
+    i++;
+    if (i >= captions.length) { clearInterval(iv); finishScoring(app); return; }
+    cap.style.opacity = 0;
+    setTimeout(() => { cap.textContent = captions[i]; cap.style.opacity = 1; }, 200);
+    pillars.forEach((p, idx) => p.classList.toggle('on', idx < i));
+  }, 500);
+
+  setTimeout(() => finishScoring(app), 3500);
+  renderScoring._iv = iv;
+}
+
+function finishScoring(app) {
+  if (renderScoring._done) return;
+  renderScoring._done = true;
+  if (renderScoring._iv) clearInterval(renderScoring._iv);
+
+  // Build scored test from variant
+  const t = state.current;
+  if (app.paradigm === 'sage') {
+    t.sageReport = JSON.parse(JSON.stringify(SAGE_VARIANT));
+  } else {
+    const v = nextVariant();
+    const pillars = pillarSetFor(app);
+    t.ace = v.ace;
+    t.pillarScores = {};
+    pillars.forEach(pid => {
+      const pillarBase = v.profile[pid] ?? 60;
+      // Build sub-metric values that average roughly to the pillar base
+      const subs = SUB_METRICS[pid] || [];
+      t.pillarScores[pid] = {
+        score: pillarBase,
+        weight: PILLAR_DEFS[pid].weight,
+        subMetrics: subs.map(sm => ({
+          ...sm,
+          value: sm.type === 'binary'
+            ? (pillarBase > 60 ? (Math.random() > 0.3 ? 100 : 0) : (Math.random() > 0.6 ? 100 : 0))
+            : Math.max(0, Math.min(100, Math.round(pillarBase + (Math.random() - 0.5) * 30))),
+          benchmark: { median: 55 + Math.floor(Math.random() * 20), percentile: 50 + Math.floor(Math.random() * 40) },
+        })),
+      };
+    });
+    t.recommendations = generateRecommendations(t);
+  }
+  t.scoredAt = new Date().toISOString();
+  state.tests.push(t);
+  // Remember last-used brand & language so the next briefing pre-fills.
+  if (t.brand) state.defaults.brand = t.brand;
+  if (t.language) state.defaults.language = t.language;
+  setTimeout(() => navigate(`#/app/${app.id}/t/${t.id}`), 200);
+}
+
+function generateRecommendations(t) {
+  const out = { worksWell: [], keyAreas: [], criticalFixes: [], additionalFixes: [] };
+  Object.entries(t.pillarScores).forEach(([pid, p]) => {
+    p.subMetrics.forEach(sm => {
+      const c = colorFor(sm.value);
+      const tip = RECOMMENDATION_BANK[sm.id] || `Improve "${sm.name}" — the asset currently scores ${sm.value}.`;
+      const item = { pillarId: pid, subMetric: sm.name, text: tip, value: sm.value };
+      if (c === 'green') out.worksWell.push(item);
+      else if (c === 'amber') out.additionalFixes.push(item);
+      else if (c === 'red') out.criticalFixes.push(item);
+    });
+  });
+  // Key areas = top 3 amber items as "improve next"
+  out.keyAreas = out.additionalFixes.slice(0, 3);
+  return out;
+}
+
+const RECOMMENDATION_BANK = {
+  engagingBeginning: 'First 2 seconds lack a clear hook. Add a sharp visual cut or unexpected element in the opening frame.',
+  scenePace: 'Scene pace is below the platform benchmark. Aim for ~0.4–0.6s per scene to match channel norms.',
+  sceneMotion: 'Motion energy is low. Introduce camera moves, product action, or human gestures across more scenes.',
+  brandCutThrough: 'Brand is hard to spot in mid-spot. Increase logo prominence or pack visibility around scenes 3–5.',
+  brandFirstScene: 'Brand is missing in the first scene. Move a logo card or pack glimpse to the opening 1.5s.',
+  brandLastScene: 'No brand at the close. Add a 1s endcard with logo + product before the final frame.',
+  packAttention: 'Packaged product attracts <50% of attention. Re-frame the pack closer or use higher contrast.',
+  productFirstScene: 'Product is missing in the first scene.',
+  productLastScene: 'Add a clear product shot in the final 1.5 seconds.',
+  adRecall: 'Ad recall signals are weak. Repeat the brand visually 2–3 times and pair with the product name in voice-over.',
+  visualSimplicity: 'Scenes are visually dense. Strip 1–2 elements per frame to reduce cognitive load.',
+  idealAspectRatio: 'Aspect ratio does not match this channel\'s spec. Re-export to the platform\'s recommended ratio.',
+  enoughTimeToRead: 'On-screen text disappears too quickly. Allow ~4 words per second of read time.',
+  idealSoundSetting: 'Sound usage does not match channel norm. Consider sound-off captions for feed contexts.',
+  humanElement: 'Humans appear in <40% of scenes. Add a person in 1–2 more scenes for emotional resonance.',
+  humanElementFirst: 'No human face in the opening. Open on a person to engage mirror-neuron systems.',
+  activationVisual: 'Visuals lack arousal. Increase saturation, motion, or expressiveness in key scenes.',
+  activationText: 'On-screen text is passive. Use more activating verbs and benefit language.',
+  ctaCutThrough: 'No clear visual CTA. Add an explicit "Shop now" / "Learn more" button in the final third.',
+  ctaVoiceOver: 'CTA is not spoken. Adding a voice-over CTA can lift conversion intent.',
+  engagementPotential: 'Engagement potential is moderate. Strengthen the hook and the call-to-action together.',
+  messageFitVisual: 'Visuals only partially reflect your intended message. Add a frame that literally shows the message.',
+  messageFitText: 'On-screen text drifts from the intended message. Tighten copy to mirror the brief.',
+  brandValuesFitVisual: 'Visuals weakly reflect your stated brand values. Choose imagery that signals those values more directly.',
+  brandValuesFitText: 'Text weakly reflects your stated brand values. Tune copy to those values.',
+  optimalLength: 'Asset length is outside the recommended range for this channel.',
+  safeZone: 'Key elements fall outside the platform safe area. Move text and logos toward the centre.',
+  perceivedBrightness: 'Some scenes appear dim. Raise brightness/contrast for mobile-feed visibility.',
+};
+
+// Stub for renderResult / renderSettings — implemented in next chunk
+function renderResult(route) {
+  const t = state.tests.find(x => x.id === route.testId);
+  const app = getApp(route.appId);
+  if (!t || !app) return navigate('#/home');
+
+  // Sage paradigm uses its own view
+  if (app.paradigm === 'sage') return renderSageResult(t, app);
+
+  setActiveView('result');
+  setBreadcrumb([
+    { label: 'Asset Analyser', href: '#/home' },
+    { label: app.name, href: `#/app/${app.id}` },
+    { label: t.name, input: true, current: true },
+  ]);
+  const nameInput = document.querySelector('[data-bc-input]');
+  if (nameInput) nameInput.oninput = e => { t.name = e.target.value; showSaving(); };
+
+  renderPillarRail(t, app, route);
+  if (route.subview === 'recs') renderRecommendations(t, app);
+  else if (route.subview === 'compare') renderCompare(t, app);
+  else if (route.pillarId) renderPillarPage(t, app, route.pillarId);
+  else renderExecSummary(t, app);
+}
+
+
+// ============ RESULT VIEWS — Pillar Rail, Exec Summary, Pillar Drill, Recs, Compare ============
+function renderPillarRail(t, app, route) {
+  const rail = document.getElementById('pillar-rail');
+  const pillars = pillarSetFor(app);
+  const activePid = route.pillarId || null;
+  const isExec = !route.pillarId && !route.subview;
+
+  rail.innerHTML = `
+    <div class="pillar-rail-section">
+      <div class="pillar-rail-item ${isExec?'active':''}" data-nav="${'#/app/'+app.id+'/t/'+t.id}">
+        <span class="pill-icon" style="background: var(--text);"></span>
+        <span class="pill-label">Executive Summary</span>
+      </div>
+      <div class="pillar-rail-item recommend ${route.subview==='recs'?'active':''}" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/recommendations'}">
+        <span style="font-size: 14px;">⭐</span>
+        <span class="pill-label">Recommendations</span>
+      </div>
+      ${t.assets.length>=2 ? `
+      <div class="pillar-rail-item ${route.subview==='compare'?'active':''}" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/compare'}">
+        <span style="font-size: 14px;">⇄</span>
+        <span class="pill-label">Compare assets</span>
+      </div>` : ''}
+    </div>
+    <div class="pillar-rail-divider"></div>
+    <div class="pillar-rail-section">
+      ${pillars.map(pid => {
+        const def = PILLAR_DEFS[pid];
+        const score = t.pillarScores[pid]?.score;
+        return `
+          <div class="pillar-rail-item ${activePid===pid?'active':''}" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/p/'+pid}" style="--color: ${def.color};">
+            <span class="pill-icon"></span>
+            <span class="pill-label">${def.icon} ${def.name}</span>
+            <span class="pill-mini">${score==null?'N/A':score}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  rail.querySelectorAll('[data-nav]').forEach(el => el.onclick = () => navigate(el.dataset.nav));
+}
+
+function renderExecSummary(t, app) {
+  const main = document.getElementById('result-main');
+  const pillars = pillarSetFor(app);
+  const aceCls = aceColor(t.ace);
+  const aceLabel = aceCls === 'green' ? 'Green · Ready to ship' : aceCls === 'amber' ? 'Amber · Iterate' : 'Red · Major revisions';
+  const threshold = state.defaults.shipThreshold;
+  const shipBanner = t.ace >= threshold
+    ? `<div class="ship-banner green"><b>✓ Above your ship threshold (${threshold}).</b> This asset is ready to publish.</div>`
+    : t.ace >= 33
+      ? `<div class="ship-banner amber"><b>Below your ship threshold (${threshold}).</b> Consider iterating — the Recommendations tab lists specific edits.</div>`
+      : `<div class="ship-banner red"><b>Do not air.</b> Major revisions needed. See Critical Fixes in Recommendations.</div>`;
+
+  const previewAsset = t.assets[0];
+  const previewStyle = previewAsset ? `background-image: url('${previewAsset.src || ''}'); background-color: ${previewAsset.bg || 'var(--bg-soft)'};` : '';
+
+  // Top 3 critical/amber for mini recs
+  const topRecs = [...(t.recommendations.criticalFixes || []), ...(t.recommendations.additionalFixes || [])].slice(0, 3);
+
+  main.innerHTML = `
+    <div class="result-header">
+      <div>
+        <h2>Executive summary</h2>
+        <div class="result-meta">
+          <span class="channel-chip">${escapeHTML(t.channel || '—')}</span>
+          <span>${t.assets.length} asset${t.assets.length>1?'s':''}</span>
+          <span>Scored ${formatRel(t.scoredAt)}</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="cta ghost small" data-act="rerun">↻ Re-score</button>
+        <button class="cta small" data-act="download">↓ Export PDF</button>
+      </div>
+    </div>
+
+    ${shipBanner}
+
+    <div class="exec-top">
+      <div class="exec-preview" style="${previewStyle}"></div>
+      <div class="exec-gauge-wrap">
+        <div class="exec-gauge-label">ACE Score</div>
+        ${gauge(t.ace, 'lg')}
+        <div class="exec-gauge-status" style="color: ${aceCls==='green'?'var(--green)':aceCls==='amber'?'var(--amber)':'var(--red)'};">${aceLabel}</div>
+      </div>
+      <div class="exec-rec-mini">
+        <h5>Top priorities</h5>
+        ${topRecs.length === 0 ? '<div style="font-size: 12.5px; color: var(--text-3);">Nothing critical. Strong across the board.</div>' : topRecs.map(r => `
+          <div class="rec-line">
+            <span class="rec-dot ${colorFor(r.value)==='red'?'red':'amber'}"></span>
+            <div><b style="color: var(--text);">${escapeHTML(r.subMetric)}.</b> ${escapeHTML(r.text)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="pillar-bar" style="--cols: ${pillars.length};">
+      ${pillars.map(pid => {
+        const def = PILLAR_DEFS[pid];
+        const sc = t.pillarScores[pid]?.score;
+        return `
+          <div class="pillar-cell" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/p/'+pid}" style="--color: ${def.color};">
+            ${def.weight > 0 ? `<div class="pc-weight">×${def.weight}</div>` : '<div class="pc-weight">—</div>'}
+            <div class="pc-icon">${def.icon}</div>
+            <div class="pc-name">${def.name}</div>
+            ${gauge(sc, 'sm')}
+          </div>
+        `;
+      }).join('')}
+    </div>
+
+    <div class="exec-note">
+      The ACE Score is a weighted average across the pillars above (Branding ×5, Attention ×3, Formal mandatories ×4 where applicable, others ×1). Strategic Fit is shown but doesn't impact ACE. Colors follow universal thresholds: ≤33 red · 34–65 amber · 66+ green.
+    </div>
+
+    ${t.assets.length >= 2 ? `
+      <div class="multi-row">
+        <h5>Per-asset scores</h5>
+        <div class="multi-row-grid" style="--n: ${Math.min(t.assets.length, 4)};">
+          ${t.assets.map((a, i) => {
+            const aScore = Math.max(20, Math.min(100, t.ace + (Math.random() - 0.5) * 20));
+            return `
+              <div class="multi-asset" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/p/branding'}">
+                <div class="ma-thumb" style="background-image: url('${a.src || ''}'); background-color: ${a.bg || 'var(--bg-soft)'};">
+                  <div class="mini-gauge">${gauge(aScore, 'sm')}</div>
+                </div>
+                <div class="ma-foot">${escapeHTML(a.name || 'Asset ' + (i+1))}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+  main.querySelectorAll('[data-nav]').forEach(el => el.onclick = () => navigate(el.dataset.nav));
+}
+
+function renderPillarPage(t, app, pid) {
+  const def = PILLAR_DEFS[pid];
+  const pdata = t.pillarScores[pid];
+  if (!def || !pdata) return renderExecSummary(t, app);
+  const main = document.getElementById('result-main');
+  const previewAsset = t.assets[0];
+  const isMulti = t.assets.length >= 2;
+
+  main.innerHTML = `
+    <div class="result-header">
+      <div>
+        <div class="pillar-page-title">
+          <span class="pp-icon" style="--color: ${def.color};"></span>
+          ${def.icon} ${def.name}
+        </div>
+        <div class="pillar-page-sub">${def.coach}</div>
+      </div>
+      <div class="result-actions">
+        ${def.weight > 0 ? `<span style="font-size: 12px; color: var(--text-3); margin-right: 8px;">Weight ×${def.weight}</span>` : '<span style="font-size: 12px; color: var(--text-3); margin-right: 8px;">Unweighted</span>'}
+        ${gauge(pdata.score, 'md')}
+      </div>
+    </div>
+
+    ${pdata.subMetrics.map(sm => renderSubMetricPanel(sm, t, isMulti, previewAsset)).join('')}
+  `;
+}
+
+function renderSubMetricPanel(sm, t, isMulti, previewAsset) {
+  const previewStyle = previewAsset ? `background-image: url('${previewAsset.src || ''}'); background-color: ${previewAsset.bg || 'var(--bg-soft)'};` : '';
+  const typeLabel = sm.type === 'binary' ? 'binary ✓/✗' : 'derived %';
+  if (isMulti) {
+    return `
+      <div class="sub-metric-panel">
+        <div class="sm-head">
+          <div>
+            <span class="sm-name">${sm.name}</span>
+            <span class="sm-type">${typeLabel}</span>
+            <div style="font-size: 12.5px; color: var(--text-3); margin-top: 4px;">${sm.desc}</div>
+          </div>
+        </div>
+        <div class="sm-multi-cols" style="--n: ${Math.min(t.assets.length, 4)};">
+          ${t.assets.slice(0,4).map((a, i) => {
+            const v = sm.type === 'binary' ? (Math.random() > 0.4 ? 100 : 0) : Math.max(0, Math.min(100, Math.round(sm.value + (Math.random()-0.5)*25)));
+            return `
+              <div class="sm-multi-col">
+                <div class="thumb with-heatmap" style="background-image: url('${a.src || ''}'); background-color: ${a.bg || 'var(--bg-soft)'};"></div>
+                ${gauge(v, 'sm')}
+                <div class="name">${escapeHTML(a.name || 'Asset ' + (i+1))}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+  // Single-asset layout
+  return `
+    <div class="sub-metric-panel">
+      <div class="sm-head">
+        <div>
+          <span class="sm-name">${sm.name}</span>
+          <span class="sm-type">${typeLabel}</span>
+        </div>
+        ${gauge(sm.value, 'sm')}
+      </div>
+      <div class="sm-body with-asset">
+        <div class="sm-asset ${sm.id.startsWith('attention')||sm.id==='brandCutThrough'?'with-heatmap':''}" style="${previewStyle}"></div>
+        <div></div>
+        <div class="sm-explain">
+          ${escapeHTML(sm.desc)} <strong>This asset scores ${sm.value}${sm.type==='binary'?'':' /100'}.</strong>
+          <div class="benchmark-bar">
+            <span class="bb-cell bb-red">≤ 33</span>
+            <span class="bb-cell bb-amber">34 – 65</span>
+            <span class="bb-cell bb-green">≥ 66</span>
+            <span class="marker">${sm.value}</span>
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-3); margin-top: 10px;">
+            Channel median: ${sm.benchmark?.median ?? 60} · You are in the top ${100-(sm.benchmark?.percentile||50)}%.
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRecommendations(t, app) {
+  const main = document.getElementById('result-main');
+  const r = t.recommendations;
+  function group(title, items, cls, defaultOpen=false) {
+    return `
+      <div class="rec-section ${cls} ${defaultOpen?'open':''}">
+        <div class="rec-section-head">
+          <span>${title}</span>
+          <span class="count">${items.length}</span>
+        </div>
+        <div class="rec-section-body">
+          ${items.length === 0 ? '<div style="padding: 12px 0; color: var(--text-3); font-size: 13px;">Nothing here. ✓</div>' :
+            items.map(item => `
+              <div class="rec-item">
+                <div class="left">
+                  <span class="pill-tag" style="background: ${PILLAR_DEFS[item.pillarId].color};">${PILLAR_DEFS[item.pillarId].name}</span>
+                  <div class="body"><span class="sm">${escapeHTML(item.subMetric)}.</span> ${escapeHTML(item.text)}</div>
+                </div>
+                <button class="open-btn" data-nav="${'#/app/'+app.id+'/t/'+t.id+'/p/'+item.pillarId}">Open →</button>
+              </div>
+            `).join('')}
+        </div>
+      </div>
+    `;
+  }
+  main.innerHTML = `
+    <div class="result-header">
+      <div>
+        <h2>Recommendations</h2>
+        <div class="result-meta"><span>${(r.criticalFixes.length + r.additionalFixes.length)} fixes · ${r.worksWell.length} strengths</span></div>
+      </div>
+      <div class="result-actions">
+        <button class="cta ghost small" data-act="iterate">✎ Iterate in Canvas</button>
+      </div>
+    </div>
+    ${group('Critical fixes (red)', r.criticalFixes, 'red', true)}
+    ${group('Additional fixes (amber)', r.additionalFixes, 'amber', true)}
+    ${group('Key areas to improve', r.keyAreas, 'amber')}
+    ${group('What works well', r.worksWell, 'green')}
+    <div class="rec-foot">
+      <span>Recommendations are generated by Imagine's vision-language model. Quality varies — let us know if this was helpful.</span>
+      <div class="thumbs"><button>👍</button><button>👎</button></div>
+    </div>
+  `;
+  main.querySelectorAll('.rec-section-head').forEach(h => h.onclick = () => h.parentElement.classList.toggle('open'));
+  main.querySelectorAll('[data-nav]').forEach(el => el.onclick = () => navigate(el.dataset.nav));
+}
+
+function renderCompare(t, app) {
+  const main = document.getElementById('result-main');
+  if (state.compareSelection.length < 2) {
+    state.compareSelection = [0, Math.min(1, t.assets.length-1)];
+  }
+  const pillars = pillarSetFor(app).filter(p => p !== 'strategic');
+  const [aI, bI] = state.compareSelection;
+  const a = t.assets[aI], b = t.assets[bI];
+  // Fabricate per-asset pillar scores around the test ACE
+  function aScore(pid, seed) {
+    const base = t.pillarScores[pid]?.score ?? 60;
+    return Math.max(0, Math.min(100, Math.round(base + (seed - 0.5) * 30)));
+  }
+  const scoresA = {}, scoresB = {};
+  pillars.forEach((pid, idx) => {
+    scoresA[pid] = aScore(pid, ((aI+1) * (idx+3) % 7) / 10);
+    scoresB[pid] = aScore(pid, ((bI+2) * (idx+5) % 7) / 10);
+  });
+  function aceFromScores(s) {
+    let num = 0, den = 0;
+    pillars.forEach(pid => {
+      const w = PILLAR_DEFS[pid].weight; if (!w) return;
+      num += s[pid] * w; den += w;
+    });
+    return Math.round(num / den);
+  }
+  const aceA = aceFromScores(scoresA), aceB = aceFromScores(scoresB);
+
+  main.innerHTML = `
+    <div class="result-header">
+      <div>
+        <h2>Compare</h2>
+        <div class="result-meta"><span>Side-by-side · per-pillar diff</span></div>
+      </div>
+    </div>
+
+    <div class="compare-asset-picker">
+      ${t.assets.map((asset, i) => `
+        <div class="ap ${(i===aI||i===bI)?'selected':''}" data-i="${i}" style="background-image: url('${asset.src || ''}'); background-color: ${asset.bg || 'var(--bg-soft)'};"></div>
+      `).join('')}
+      <span style="font-size: 12px; color: var(--text-3); align-self: center;">Click two assets to compare</span>
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-col">
+        <div class="thumb" style="background-image: url('${a.src || ''}'); background-color: ${a.bg || 'var(--bg-soft)'};"></div>
+        ${gauge(aceA, 'md')}
+        <div class="name">${escapeHTML(a.name || 'Asset A')}</div>
+      </div>
+      <div class="compare-col">
+        <div class="thumb" style="background-image: url('${b.src || ''}'); background-color: ${b.bg || 'var(--bg-soft)'};"></div>
+        ${gauge(aceB, 'md')}
+        <div class="name">${escapeHTML(b.name || 'Asset B')}</div>
+      </div>
+    </div>
+
+    <div class="compare-rows" style="margin-top: 24px; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 0 20px;">
+      ${pillars.map(pid => {
+        const sA = scoresA[pid], sB = scoresB[pid];
+        const winA = sA > sB, winB = sB > sA;
+        return `
+          <div class="compare-row">
+            <div class="label">${PILLAR_DEFS[pid].icon} ${PILLAR_DEFS[pid].name}</div>
+            <div class="val ${winA?'win':winB?'lose':'tie'}">${sA}</div>
+            <div class="val ${winB?'win':winA?'lose':'tie'}">${sB}</div>
+            <div style="font-size: 11px; color: var(--text-3);">${winA ? '← wins' : winB ? 'wins →' : 'tie'}</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+  main.querySelectorAll('.ap').forEach(el => el.onclick = () => {
+    const i = +el.dataset.i;
+    if (state.compareSelection.includes(i)) return;
+    state.compareSelection = [state.compareSelection[1], i];
+    renderCompare(t, app);
+  });
+}
+
+// ============ SAGE RESULT ============
+function renderSageResult(t, app) {
+  setActiveView('sage');
+  setBreadcrumb([
+    { label: 'Asset Analyser', href: '#/home' },
+    { label: app.name, href: `#/app/${app.id}` },
+    { label: t.name, input: true, current: true },
+  ]);
+  const nameInput = document.querySelector('[data-bc-input]');
+  if (nameInput) nameInput.oninput = e => { t.name = e.target.value; showSaving(); };
+
+  const shell = document.getElementById('sage-shell');
+  const r = t.sageReport;
+  const frames = t.assets.length ? t.assets : Array.from({length: 6}, (_, i) => ({ name: 'Scene ' + (i+1), bg: 'linear-gradient(135deg,#FFEBEE,#FFCDD2)' }));
+
+  shell.innerHTML = `
+    <div class="sage-header">
+      <div>
+        <h2>${escapeHTML(t.name)}</h2>
+        <div class="result-meta" style="display:flex; gap: 12px; margin-top: 6px;">
+          <span class="channel-chip">${escapeHTML(t.channel || '—')}</span>
+          <span>Pre-production analysis · ${formatRel(t.scoredAt)}</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="cta ghost small">↻ Rerun</button>
+        <button class="cta small">↓ Export PDF</button>
+      </div>
+    </div>
+
+    <div class="sage-grid">
+      <div class="sage-frames">
+        ${frames.map((f, i) => `
+          <div class="sage-frame" style="background-image: url('${f.src || ''}'); background: ${f.bg || 'var(--bg-soft)'};">
+            <span class="num">${i+1}</span>
+          </div>
+        `).join('')}
+      </div>
+      <div>
+        <div class="sage-summary">
+          <div class="sage-summary-head">📋 Summary</div>
+          <table class="sage-table">
+            <thead><tr><th>Category</th><th>Status</th><th>Rationale</th></tr></thead>
+            <tbody>
+              ${r.summary.map(s => `
+                <tr>
+                  <td><b>${s.category}</b></td>
+                  <td><span class="sage-status ${s.status}"><span class="dots"><span></span><span></span><span></span></span><span style="margin-left:6px;text-transform:capitalize;">${s.status}</span></span></td>
+                  <td style="color: var(--text-2); font-size: 12.5px;">${escapeHTML(s.rationale)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sage-priority">
+          <h4>Priority actions</h4>
+          ${r.focusNote ? `<div class="focus-note">${r.focusNote}</div>` : `<div class="focus-note">No priority focus items required — script achieves strong performance across all behavioral dimensions.</div>`}
+          <strong style="font-size:12px; color:var(--text-3); text-transform:uppercase; letter-spacing:0.6px;">Opportunities</strong>
+          <ol style="margin-top:8px;">
+            ${r.opportunities.map(o => `<li><strong>Scene ${o.scene}</strong> [${escapeHTML(o.frame)}] — ${escapeHTML(o.text)}</li>`).join('')}
+          </ol>
+        </div>
+
+        ${Object.entries(r.categories).map(([key, cat]) => `
+          <details class="sage-accordion">
+            <summary>${key.charAt(0).toUpperCase()+key.slice(1)}</summary>
+            <div class="sage-accordion-body">
+              <div>
+                <h6 class="works">+ Works well</h6>
+                <ul>${cat.worksWell.map(w => `<li>${escapeHTML(w.text)}${w.citation?`<cite>— ${escapeHTML(w.citation)}</cite>`:''}</li>`).join('')}</ul>
+              </div>
+              <div>
+                <h6 class="opps">Δ Strategic opportunities</h6>
+                <ul>${cat.opps.map(o => `<li>${escapeHTML(o.text)}${o.citation?`<cite>— ${escapeHTML(o.citation)}</cite>`:''}</li>`).join('')}</ul>
+              </div>
+            </div>
+          </details>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ============ INIT ============
+function init() {
+  refreshConnPill();
+  render();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+</script>
+</body>
+</html>
